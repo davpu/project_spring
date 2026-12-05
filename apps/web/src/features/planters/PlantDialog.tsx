@@ -2,10 +2,10 @@ import { useId } from 'react';
 import { PLANT_LIFECYCLES, type PlantDto } from '@org/shared';
 import { SelectNative } from 'react95';
 import { z } from 'zod';
-import { FieldRow, TextField } from '../../components/text-field';
+import { FieldRow, TextField } from '../../components/TextField';
 import { FormDialog } from '../../components/win95';
-import { requiredText, useForm } from '../../lib/use-form';
-import { plants } from '../api/api';
+import { requiredText, useForm } from '../../lib/useForm';
+import { plants } from '../../api/endpoints';
 
 const LIFECYCLE_OPTIONS = PLANT_LIFECYCLES.map((value) => ({
   value,

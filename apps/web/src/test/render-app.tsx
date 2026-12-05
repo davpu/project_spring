@@ -6,8 +6,8 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { GatewayDto, PlanterDto, UserDto } from '@org/shared';
-import App from '../app/app';
-import { Providers } from '../app/providers';
+import App from '../app/App';
+import { Providers } from '../app/Providers';
 import { mockApi, type MockHandler } from './mock-api';
 
 /** Shared fixtures and helpers for the desktop and Spring window tests. */

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Computer } from '@react95/icons/Computer';
 import { FolderExe } from '@react95/icons/FolderExe';
 import { RecycleEmpty } from '@react95/icons/RecycleEmpty';
-import { SpringApp } from '../spring/spring-app';
+import { SpringApp } from '../features/spring/SpringApp';
 
 export type WindowId = 'computer' | 'app' | 'recycle';
 

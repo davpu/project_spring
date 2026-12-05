@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 import type { UserDto } from '@org/shared';
-import { auth } from './api/api';
-import { onUnauthorized } from './api/client';
+import { auth } from '../../api/endpoints';
+import { onUnauthorized } from '../../api/client';
 
 type Session = {
   user: UserDto | null;

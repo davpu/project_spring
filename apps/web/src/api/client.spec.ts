@@ -1,4 +1,4 @@
-import { mockApi } from '../../test/mock-api';
+import { mockApi } from '../test/mock-api';
 import { ApiError, describeError, onUnauthorized, request } from './client';
 
 describe('request', () => {

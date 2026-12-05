@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import type { ReadingPointDto } from '@org/shared';
-import { LineChart, axisBounds } from './line-chart';
+import { LineChart, axisBounds } from './LineChart';
 
 const point = (hour: number, avg: number): ReadingPointDto => ({
   time: `2026-10-24T${String(hour).padStart(2, '0')}:00:00.000Z`,

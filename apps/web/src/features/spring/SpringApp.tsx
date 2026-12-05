@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Hourglass } from 'react95';
-import { useSession } from '../session';
+import { useSession } from '../../app/session/SessionProvider';
 import {
   ForgotPasswordView,
   LoginView,
   RegisterView,
   ResetPasswordView,
   type AuthView,
-} from './auth-views';
-import { SpringShell } from './shell';
+} from '../auth/auth-views';
+import { SpringShell } from './SpringShell';
 
 const VIEWS = {
   login: LoginView,

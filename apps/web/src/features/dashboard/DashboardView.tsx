@@ -19,10 +19,16 @@ import {
   lastUpdate,
   soilStatus,
 } from '../../lib/moisture';
-import { gateways, planters } from '../api/api';
-import { useResource } from '../api/use-resource';
-import type { Navigate } from './shell';
-import { ActionCell, Cell, DataTable, Num, TableRow } from './tables';
+import { gateways, planters } from '../../api/endpoints';
+import { useResource } from '../../api/useResource';
+import type { Navigate } from '../spring/SpringShell';
+import {
+  ActionCell,
+  Cell,
+  DataTable,
+  Num,
+  TableRow,
+} from '../../components/DataTable';
 
 const REFRESH_MS = 30_000;
 

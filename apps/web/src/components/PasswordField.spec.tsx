@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Providers } from '../app/providers';
-import { PasswordField } from './password-field';
+import { Providers } from '../app/Providers';
+import { PasswordField } from './PasswordField';
 
 describe('PasswordField', () => {
   const renderField = (props: { error?: string } = {}) =>

@@ -10,13 +10,13 @@ import { Password1010 } from '@react95/icons/Password1010';
 import { Button } from 'react95';
 import styled from 'styled-components';
 import { z } from 'zod';
-import { PasswordChecklist } from '../../components/password-checklist';
-import { PasswordField } from '../../components/password-field';
-import { TextField } from '../../components/text-field';
+import { PasswordChecklist } from '../../components/PasswordChecklist';
+import { PasswordField } from '../../components/PasswordField';
+import { TextField } from '../../components/TextField';
 import { FormError, TextLink } from '../../components/win95';
-import { useForm } from '../../lib/use-form';
-import { auth } from '../api/api';
-import { useDesktopWindow } from '../desktop/desktop-window';
+import { useForm } from '../../lib/useForm';
+import { auth } from '../../api/endpoints';
+import { useDesktopWindow } from '../../desktop/DesktopWindow';
 
 export type AuthView = 'login' | 'register' | 'forgot';
 

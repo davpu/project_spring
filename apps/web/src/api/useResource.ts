@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { startBusy } from '../../lib/busy';
+import { startBusy } from '../lib/busy';
 
 export type Resource<T> = {
   data: T | undefined;

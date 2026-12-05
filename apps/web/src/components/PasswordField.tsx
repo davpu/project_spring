@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from 'react95';
-import { TextField, type TextFieldProps } from './text-field';
+import { TextField, type TextFieldProps } from './TextField';
 
 export function PasswordField(
   props: Omit<TextFieldProps, 'type' | 'adornment'>,

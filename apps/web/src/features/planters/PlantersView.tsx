@@ -11,10 +11,16 @@ import {
 } from '../../components/win95';
 import { formatRelative, formatValue } from '../../lib/format';
 import { getThreshold, lastUpdate, soilStatus } from '../../lib/moisture';
-import { planters } from '../api/api';
-import { useResource } from '../api/use-resource';
-import type { Navigate } from './shell';
-import { ActionCell, Cell, DataTable, Num, TableRow } from './tables';
+import { planters } from '../../api/endpoints';
+import { useResource } from '../../api/useResource';
+import type { Navigate } from '../spring/SpringShell';
+import {
+  ActionCell,
+  Cell,
+  DataTable,
+  Num,
+  TableRow,
+} from '../../components/DataTable';
 
 export function PlantersView({ go }: { go: Navigate }) {
   const list = useResource(

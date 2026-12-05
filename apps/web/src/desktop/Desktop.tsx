@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import styled from 'styled-components';
-import { useSession } from '../session';
-import { DesktopIcon } from './desktop-icon';
-import { DesktopWindow } from './desktop-window';
+import { useSession } from '../app/session/SessionProvider';
+import { DesktopIcon } from './DesktopIcon';
+import { DesktopWindow } from './DesktopWindow';
 import { closeTab, restart, wasBootRequested } from './power';
-import { ShutdownDialog, type ShutdownChoice } from './shutdown-dialog';
+import { ShutdownDialog, type ShutdownChoice } from './ShutdownDialog';
 import {
   BootScreen,
   PoweredOffScreen,
   ShuttingDownScreen,
 } from './system-screens';
-import { Taskbar } from './taskbar';
+import { Taskbar } from './Taskbar';
 import { WINDOWS, type WindowId } from './windows';
 
 type Power = 'starting' | 'splash' | 'on' | 'shutting-down' | 'off';

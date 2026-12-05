@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import { USER, renderApp, startApi } from '../../test/render-app';
+import { USER, renderApp, startApi } from '../test/render-app';
 import { closeTab, restart, wasBootRequested } from './power';
 
 vi.mock('./power', () => ({

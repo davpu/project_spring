@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CreatePairingCodeResponse, GatewayDto } from '@org/shared';
 import { Button, Frame } from 'react95';
 import { z } from 'zod';
-import { TextField } from '../../components/text-field';
+import { TextField } from '../../components/TextField';
 import {
   Actions,
   ConfirmDialog,
@@ -18,12 +18,18 @@ import {
 } from '../../components/win95';
 import { formatDate, formatRelative } from '../../lib/format';
 import { gatewayOnline } from '../../lib/moisture';
-import { requiredText, useForm } from '../../lib/use-form';
-import { gateways, pairing } from '../api/api';
-import { describeError } from '../api/client';
-import { useResource } from '../api/use-resource';
-import type { Navigate } from './shell';
-import { ActionCell, Cell, DataTable, Num, TableRow } from './tables';
+import { requiredText, useForm } from '../../lib/useForm';
+import { gateways, pairing } from '../../api/endpoints';
+import { describeError } from '../../api/client';
+import { useResource } from '../../api/useResource';
+import type { Navigate } from '../spring/SpringShell';
+import {
+  ActionCell,
+  Cell,
+  DataTable,
+  Num,
+  TableRow,
+} from '../../components/DataTable';
 
 const POLL_MS = 2000;
 

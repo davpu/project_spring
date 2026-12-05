@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Button, Tab, TabBody, Tabs } from 'react95';
 import styled from 'styled-components';
 import { Muted } from '../../components/win95';
-import { useSession } from '../session';
-import { DashboardView } from './dashboard-view';
-import { GatewaysView } from './gateways-view';
-import { PlanterView } from './planter-view';
-import { PlantersView } from './planters-view';
+import { useSession } from '../../app/session/SessionProvider';
+import { DashboardView } from '../dashboard/DashboardView';
+import { GatewaysView } from '../gateways/GatewaysView';
+import { PlanterView } from '../planters/PlanterView';
+import { PlantersView } from '../planters/PlantersView';
 
 export type TabId = 'dashboard' | 'planters' | 'gateways';
 

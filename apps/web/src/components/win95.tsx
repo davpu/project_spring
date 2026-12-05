@@ -18,9 +18,9 @@ import {
   WindowHeader,
 } from 'react95';
 import styled from 'styled-components';
-import { describeError } from '../app/api/client';
+import { describeError } from '../api/client';
 import { trackBusy } from '../lib/busy';
-import type { Resource } from '../app/api/use-resource';
+import type { Resource } from '../api/useResource';
 import type { SoilStatus } from '../lib/moisture';
 
 /** Win95-flavoured building blocks shared by the Spring views. */

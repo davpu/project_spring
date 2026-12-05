@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Logo } from '@react95/icons/Logo';
 import styled, { keyframes } from 'styled-components';
-import { startBusy } from '../../lib/busy';
+import { startBusy } from '../lib/busy';
 
 const Fullscreen = styled.div`
   position: fixed;

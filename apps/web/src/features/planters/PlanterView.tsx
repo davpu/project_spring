@@ -7,8 +7,8 @@ import {
 } from '@org/shared';
 import { Button, GroupBox, TextInput } from 'react95';
 import { z } from 'zod';
-import { LineChart } from '../../components/line-chart';
-import { TextField } from '../../components/text-field';
+import { LineChart } from '../../components/LineChart';
+import { TextField } from '../../components/TextField';
 import {
   ConfirmDialog,
   EmptyNote,
@@ -33,11 +33,11 @@ import {
   setThreshold,
   soilStatus,
 } from '../../lib/moisture';
-import { requiredText, useForm } from '../../lib/use-form';
-import { planters, plants } from '../api/api';
-import { ApiError } from '../api/client';
-import { useResource } from '../api/use-resource';
-import { PlantDialog } from './plant-dialog';
+import { requiredText, useForm } from '../../lib/useForm';
+import { planters, plants } from '../../api/endpoints';
+import { ApiError } from '../../api/client';
+import { useResource } from '../../api/useResource';
+import { PlantDialog } from './PlantDialog';
 
 const RANGES = [
   { id: '24h', label: '24 hours', hours: 24 },

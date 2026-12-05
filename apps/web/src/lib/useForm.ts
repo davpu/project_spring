@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { z } from 'zod';
-import { ApiError, describeError } from '../app/api/client';
+import { ApiError, describeError } from '../api/client';
 import { trackBusy } from './busy';
 
 type Errors<T> = Partial<Record<keyof T, string>>;
