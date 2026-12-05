@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { FormDialog } from '../../components/FormDialog';
 import { TextField } from '../../components/TextField';
 import { requiredText, useForm } from '../../lib/useForm';
-import { planters } from '../../api/endpoints';
+import { useRenamePlanter } from '../../api/mutations';
 
 const RenameSchema = z.object({ name: requiredText('a name', 80) });
 
@@ -16,11 +16,12 @@ export function RenameDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const rename = useRenamePlanter();
   const form = useForm(
     RenameSchema,
     { name: planter.name },
     async ({ name }) => {
-      await planters.rename(planter.id, name);
+      await rename.mutateAsync({ id: planter.id, name });
       onSaved();
     },
   );

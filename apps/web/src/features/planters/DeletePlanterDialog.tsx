@@ -1,6 +1,6 @@
 import type { PlanterDto } from '@org/shared';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { planters } from '../../api/endpoints';
+import { useDeletePlanter } from '../../api/mutations';
 
 export function DeletePlanterDialog({
   planter,
@@ -11,12 +11,13 @@ export function DeletePlanterDialog({
   onDeleted: () => void;
   onCancel: () => void;
 }) {
+  const deletePlanter = useDeletePlanter();
   return (
     <ConfirmDialog
       title="Delete planter"
       confirmLabel="Delete"
       onConfirm={async () => {
-        await planters.remove(planter.id);
+        await deletePlanter.mutateAsync(planter.id);
         onDeleted();
       }}
       onCancel={onCancel}

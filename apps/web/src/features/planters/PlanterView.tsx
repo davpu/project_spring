@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from 'react95';
 import { EmptyNote } from '../../components/EmptyNote';
 import { Loaded } from '../../components/Loaded';
@@ -6,9 +7,8 @@ import { Muted, Row, Stack } from '../../components/layout';
 import { Tile } from '../../components/Tile';
 import { METRIC_LABELS, formatRelative, formatValue } from '../../lib/format';
 import { getThreshold, setThreshold, soilStatus } from '../../lib/moisture';
-import { planters } from '../../api/endpoints';
 import { ApiError } from '../../api/client';
-import { useResource } from '../../api/useResource';
+import { planterQuery } from '../../api/queries';
 import { DeletePlanterDialog } from './DeletePlanterDialog';
 import { MoistureBar } from './MoistureBar';
 import { PlantsBox } from './PlantsBox';
@@ -25,11 +25,7 @@ export function PlanterView({
   id: string;
   onBack: () => void;
 }) {
-  const planter = useResource(
-    (signal) => planters.get(id, signal),
-    `planter:${id}`,
-    30_000,
-  );
+  const planter = useQuery(planterQuery(id));
   const [threshold, setThresholdValue] = useState(() => getThreshold(id));
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -58,7 +54,7 @@ export function PlanterView({
 
   return (
     <Stack>
-      <Loaded resource={planter}>
+      <Loaded query={planter}>
         {(data) => {
           const now = Date.now();
           const status = soilStatus(data, threshold, now);
@@ -117,17 +113,14 @@ export function PlanterView({
               </Row>
 
               <ReadingsBox planterId={id} threshold={threshold} />
-              <PlantsBox planter={data} onChanged={planter.reload} />
+              <PlantsBox planter={data} />
               <ThresholdBox value={threshold} onChange={changeThreshold} />
 
               {renaming && (
                 <RenameDialog
                   planter={data}
                   onClose={() => setRenaming(false)}
-                  onSaved={() => {
-                    setRenaming(false);
-                    planter.reload();
-                  }}
+                  onSaved={() => setRenaming(false)}
                 />
               )}
               {deleting && (

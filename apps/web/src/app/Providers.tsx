@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import isPropValid from '@emotion/is-prop-valid';
 import {
   createGlobalStyle,
@@ -11,6 +12,7 @@ import msSansSerif from 'react95/dist/fonts/ms_sans_serif.woff2';
 import msSansSerifBold from 'react95/dist/fonts/ms_sans_serif_bold.woff2';
 import arrow from '../assets/cursors/arrow.svg';
 import hourglass from '../assets/cursors/hourglass.svg';
+import { createQueryClient, trackQueryBusy } from '../api/query-client';
 
 const GlobalStyles = createGlobalStyle`
   ${styleReset}
@@ -63,10 +65,16 @@ function shouldForwardProp(propName: string, target: unknown) {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
+  // One cache per mounted app, so each test render starts empty.
+  const [queryClient] = useState(createQueryClient);
+  useEffect(() => trackQueryBusy(queryClient), [queryClient]);
+
   return (
-    <StyleSheetManager shouldForwardProp={shouldForwardProp}>
-      <GlobalStyles />
-      <ThemeProvider theme={original}>{children}</ThemeProvider>
-    </StyleSheetManager>
+    <QueryClientProvider client={queryClient}>
+      <StyleSheetManager shouldForwardProp={shouldForwardProp}>
+        <GlobalStyles />
+        <ThemeProvider theme={original}>{children}</ThemeProvider>
+      </StyleSheetManager>
+    </QueryClientProvider>
   );
 }

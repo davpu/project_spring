@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { GatewayDto } from '@org/shared';
 import { Button } from 'react95';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -13,8 +14,8 @@ import { EmptyNote } from '../../components/EmptyNote';
 import { Loaded } from '../../components/Loaded';
 import { Muted, Row, Stack } from '../../components/layout';
 import { formatDate, formatRelative } from '../../lib/format';
-import { gateways } from '../../api/endpoints';
-import { useResource } from '../../api/useResource';
+import { useUnpairGateway } from '../../api/mutations';
+import { gatewayListQuery, keys } from '../../api/queries';
 import type { Navigate } from '../spring/SpringShell';
 import { GatewayStatus } from './GatewayStatus';
 import { PairDialog } from './PairDialog';
@@ -26,11 +27,9 @@ export function GatewaysView({
   pairNow: boolean;
   go: Navigate;
 }) {
-  const list = useResource(
-    (signal) => gateways.list(signal),
-    'gateways',
-    30_000,
-  );
+  const list = useQuery(gatewayListQuery());
+  const queryClient = useQueryClient();
+  const unpair = useUnpairGateway();
   const [pairingOpen, setPairingOpen] = useState(pairNow);
   const [justPaired, setJustPaired] = useState(false);
   const [toRemove, setToRemove] = useState<GatewayDto | null>(null);
@@ -65,7 +64,7 @@ export function GatewaysView({
         </p>
       )}
 
-      <Loaded resource={list}>
+      <Loaded query={list}>
         {(items) =>
           items.length === 0 ? (
             <EmptyNote title="No gateways yet">
@@ -115,7 +114,7 @@ export function GatewaysView({
           onPaired={() => {
             closePairing();
             setJustPaired(true);
-            list.reload();
+            void queryClient.invalidateQueries({ queryKey: keys.gateways });
           }}
         />
       )}
@@ -124,9 +123,8 @@ export function GatewaysView({
           title="Unpair gateway"
           confirmLabel="Unpair"
           onConfirm={async () => {
-            await gateways.remove(toRemove.id);
+            await unpair.mutateAsync(toRemove.id);
             setToRemove(null);
-            list.reload();
           }}
           onCancel={() => setToRemove(null)}
         >

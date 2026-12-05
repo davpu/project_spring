@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { CreatePairingCodeResponse } from '@org/shared';
 import { Button, Frame } from 'react95';
 import { Dialog } from '../../components/Dialog';
 import { FormError } from '../../components/FormError';
 import { Actions, Muted, Stack } from '../../components/layout';
 import { formatCountdown } from '../../lib/format';
-import { pairing } from '../../api/endpoints';
 import { describeError } from '../../api/client';
-
-const POLL_MS = 2000;
+import { pairingCodeQuery } from '../../api/queries';
 
 /** Shows the code, then waits until the gateway has redeemed it. */
 export function CodeStep({
@@ -23,11 +22,12 @@ export function CodeStep({
   onClose: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
-  const [expired, setExpired] = useState(false);
-  const [pollError, setPollError] = useState<string | null>(null);
   const remaining = Date.parse(code.expiresAt) - now;
-  const isExpired = expired || remaining <= 0;
-  // The parent re-renders on its own schedule; the poll must not restart with it.
+  const timedOut = remaining <= 0;
+  const status = useQuery({ ...pairingCodeQuery(code.id), enabled: !timedOut });
+  const isExpired = timedOut || status.data?.status === 'expired';
+  const redeemed = status.data?.status === 'redeemed';
+  // The effect below fires once per redemption, with the latest callback.
   const onPairedRef = useRef(onPaired);
   onPairedRef.current = onPaired;
 
@@ -37,26 +37,8 @@ export function CodeStep({
   }, []);
 
   useEffect(() => {
-    if (isExpired) return;
-    const controller = new AbortController();
-    const id = setInterval(() => {
-      pairing
-        .status(code.id, controller.signal)
-        .then((result) => {
-          if (controller.signal.aborted) return;
-          setPollError(null);
-          if (result.status === 'redeemed') onPairedRef.current();
-          if (result.status === 'expired') setExpired(true);
-        })
-        .catch((err: unknown) => {
-          if (!controller.signal.aborted) setPollError(describeError(err));
-        });
-    }, POLL_MS);
-    return () => {
-      clearInterval(id);
-      controller.abort();
-    };
-  }, [code.id, isExpired]);
+    if (redeemed) onPairedRef.current();
+  }, [redeemed]);
 
   return (
     <Dialog title="Pair a gateway" onClose={onClose}>
@@ -85,7 +67,9 @@ export function CodeStep({
           <Muted role="status">
             Waiting for the gateway... expires in {formatCountdown(remaining)}
           </Muted>
-          <FormError>{pollError}</FormError>
+          <FormError>
+            {status.error ? describeError(status.error) : null}
+          </FormError>
         </Stack>
       )}
       <Actions>

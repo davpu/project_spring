@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { UserDto } from '@org/shared';
 import { auth } from '../../api/endpoints';
 import { onUnauthorized } from '../../api/client';
@@ -18,6 +19,12 @@ import { SessionContext, type Session } from './session-context';
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserDto | null>(null);
   const [status, setStatus] = useState<Session['status']>('loading');
+  const queryClient = useQueryClient();
+
+  // The next person to log on must not see the previous one's data.
+  useEffect(() => {
+    if (!user) queryClient.clear();
+  }, [user, queryClient]);
 
   useEffect(() => {
     const controller = new AbortController();

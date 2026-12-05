@@ -1,12 +1,12 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { METRICS, type Metric } from '@org/shared';
 import { Button, GroupBox } from 'react95';
 import { LineChart } from '../../components/LineChart';
 import { Loaded } from '../../components/Loaded';
 import { Row, Stack } from '../../components/layout';
 import { METRIC_LABELS } from '../../lib/format';
-import { planters } from '../../api/endpoints';
-import { useResource } from '../../api/useResource';
+import { readingsQuery } from '../../api/queries';
 
 const RANGES = [
   { id: '24h', label: '24 hours', hours: 24 },
@@ -24,17 +24,17 @@ export function ReadingsBox({
 }) {
   const [metric, setMetric] = useState<Metric>('soilHumidity');
   const [range, setRange] = useState<RangeId>('24h');
-  const hours = RANGES.find((r) => r.id === range)?.hours ?? 24;
-
-  const readings = useResource(
-    (signal) => {
-      const to = new Date();
-      const from = new Date(to.getTime() - hours * 3_600_000);
-      return planters.readings(planterId, { metric, from, to }, signal);
-    },
-    `${planterId}:${metric}:${range}`,
-    60_000,
-  );
+  const readings = useQuery({
+    ...readingsQuery(
+      planterId,
+      metric,
+      RANGES.find((r) => r.id === range) ?? RANGES[0],
+    ),
+    // Keep the old chart while another range loads, but never draw one
+    // metric's points under another metric's axis and units.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === metric ? previous : undefined,
+  });
 
   return (
     <GroupBox label="Readings">
@@ -67,9 +67,9 @@ export function ReadingsBox({
             ))}
           </Row>
         </Row>
-        <Loaded resource={readings}>
+        <Loaded query={readings}>
           {(data) => (
-            <div style={{ opacity: readings.loading ? 0.6 : 1 }}>
+            <div style={{ opacity: readings.isPlaceholderData ? 0.6 : 1 }}>
               <LineChart
                 metric={metric}
                 points={data.points}

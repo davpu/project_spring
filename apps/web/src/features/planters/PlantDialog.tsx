@@ -6,7 +6,7 @@ import { FieldRow } from '../../components/FieldRow';
 import { FormDialog } from '../../components/FormDialog';
 import { TextField } from '../../components/TextField';
 import { requiredText, useForm } from '../../lib/useForm';
-import { plants } from '../../api/endpoints';
+import { useSavePlant } from '../../api/mutations';
 
 const LIFECYCLE_OPTIONS = PLANT_LIFECYCLES.map((value) => ({
   value,
@@ -38,6 +38,7 @@ export function PlantDialog({
   onSaved: () => void;
 }) {
   const lifecycleId = useId();
+  const savePlant = useSavePlant();
   const form = useForm(
     PlantFormSchema,
     {
@@ -51,8 +52,7 @@ export function PlantDialog({
         lifecycle: values.lifecycle,
         plantedAt: values.plantedAt || null,
       };
-      if (plant) await plants.update(plant.id, body);
-      else await plants.create(planterId, body);
+      await savePlant.mutateAsync({ planterId, plantId: plant?.id, body });
       onSaved();
     },
   );

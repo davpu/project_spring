@@ -5,18 +5,13 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { EmptyNote } from '../../components/EmptyNote';
 import { Muted, Row, Stack } from '../../components/layout';
 import { formatDate } from '../../lib/format';
-import { plants } from '../../api/endpoints';
+import { useRemovePlant } from '../../api/mutations';
 import { PlantDialog } from './PlantDialog';
 
-export function PlantsBox({
-  planter,
-  onChanged,
-}: {
-  planter: PlanterDetailDto;
-  onChanged: () => void;
-}) {
+export function PlantsBox({ planter }: { planter: PlanterDetailDto }) {
   const [editing, setEditing] = useState<PlantDto | 'new' | null>(null);
   const [toDelete, setToDelete] = useState<PlantDto | null>(null);
+  const removePlant = useRemovePlant();
 
   return (
     <GroupBox label="Plants">
@@ -61,10 +56,7 @@ export function PlantsBox({
           planterId={planter.id}
           plant={editing === 'new' ? undefined : editing}
           onClose={() => setEditing(null)}
-          onSaved={() => {
-            setEditing(null);
-            onChanged();
-          }}
+          onSaved={() => setEditing(null)}
         />
       )}
       {toDelete && (
@@ -72,9 +64,8 @@ export function PlantsBox({
           title="Remove plant"
           confirmLabel="Remove"
           onConfirm={async () => {
-            await plants.remove(toDelete.id);
+            await removePlant.mutateAsync(toDelete);
             setToDelete(null);
-            onChanged();
           }}
           onCancel={() => setToDelete(null)}
         >

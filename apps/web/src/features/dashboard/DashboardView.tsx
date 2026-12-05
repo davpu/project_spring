@@ -1,25 +1,34 @@
+import { useQuery } from '@tanstack/react-query';
 import { Button } from 'react95';
 import { EmptyNote } from '../../components/EmptyNote';
-import { Loaded } from '../../components/Loaded';
-import { gateways, planters } from '../../api/endpoints';
-import { useResource } from '../../api/useResource';
+import { Loaded, type QueryState } from '../../components/Loaded';
+import { gatewayListQuery, planterListQuery } from '../../api/queries';
 import type { Navigate } from '../spring/SpringShell';
 import { Overview } from './Overview';
 
-const REFRESH_MS = 30_000;
-
 export function DashboardView({ go }: { go: Navigate }) {
-  const overview = useResource(
-    (signal) =>
-      Promise.all([planters.list(signal), gateways.list(signal)]).then(
-        ([items, gatewayItems]) => ({ items, gatewayItems }),
-      ),
-    'dashboard',
-    REFRESH_MS,
-  );
+  // The same queries the Planters and Gateways tabs use, so switching tabs
+  // shows cached data straight away.
+  const planterList = useQuery(planterListQuery());
+  const gatewayList = useQuery(gatewayListQuery());
+  const overview: QueryState<{
+    items: NonNullable<typeof planterList.data>;
+    gatewayItems: NonNullable<typeof gatewayList.data>;
+  }> = {
+    data:
+      planterList.data && gatewayList.data
+        ? { items: planterList.data, gatewayItems: gatewayList.data }
+        : undefined,
+    error: planterList.error ?? gatewayList.error,
+    dataUpdatedAt: Math.min(
+      planterList.dataUpdatedAt,
+      gatewayList.dataUpdatedAt,
+    ),
+    refetch: () => Promise.all([planterList.refetch(), gatewayList.refetch()]),
+  };
 
   return (
-    <Loaded resource={overview}>
+    <Loaded query={overview}>
       {({ items, gatewayItems }) =>
         gatewayItems.length === 0 ? (
           <EmptyNote

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { PlanterDto } from '@org/shared';
 import { Button } from 'react95';
 import {
@@ -13,25 +14,20 @@ import { Loaded } from '../../components/Loaded';
 import { Muted, Stack } from '../../components/layout';
 import { formatRelative, formatValue } from '../../lib/format';
 import { getThreshold, lastUpdate, soilStatus } from '../../lib/moisture';
-import { planters } from '../../api/endpoints';
-import { useResource } from '../../api/useResource';
+import { planterListQuery } from '../../api/queries';
 import type { Navigate } from '../spring/SpringShell';
 import { DeletePlanterDialog } from './DeletePlanterDialog';
 import { SoilStatusText } from './SoilStatusText';
 
 export function PlantersView({ go }: { go: Navigate }) {
-  const list = useResource(
-    (signal) => planters.list(signal),
-    'planters',
-    30_000,
-  );
+  const list = useQuery(planterListQuery());
   const [toDelete, setToDelete] = useState<PlanterDto | null>(null);
   const now = Date.now();
 
   return (
     <Stack>
       <Muted>Every planter reported by your gateways.</Muted>
-      <Loaded resource={list}>
+      <Loaded query={list}>
         {(items) =>
           items.length === 0 ? (
             <EmptyNote title="No planters yet">
@@ -98,10 +94,7 @@ export function PlantersView({ go }: { go: Navigate }) {
       {toDelete && (
         <DeletePlanterDialog
           planter={toDelete}
-          onDeleted={() => {
-            setToDelete(null);
-            list.reload();
-          }}
+          onDeleted={() => setToDelete(null)}
           onCancel={() => setToDelete(null)}
         />
       )}
