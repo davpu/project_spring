@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button, Tab, TabBody, Tabs } from 'react95';
 import styled from 'styled-components';
-import { Muted } from '../../components/win95';
-import { useSession } from '../../app/session/SessionProvider';
+import { Muted } from '../../components/layout';
+import { useSession } from '../../app/session/useSession';
 import { DashboardView } from '../dashboard/DashboardView';
 import { GatewaysView } from '../gateways/GatewaysView';
 import { PlanterView } from '../planters/PlanterView';

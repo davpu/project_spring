@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -10,16 +8,7 @@ import {
 import type { UserDto } from '@org/shared';
 import { auth } from '../../api/endpoints';
 import { onUnauthorized } from '../../api/client';
-
-type Session = {
-  user: UserDto | null;
-  /** `loading` until `/auth/me` has answered once. */
-  status: 'loading' | 'ready';
-  setUser: (user: UserDto | null) => void;
-  logout: () => Promise<void>;
-};
-
-const SessionContext = createContext<Session | null>(null);
+import { SessionContext, type Session } from './session-context';
 
 /**
  * Who is logged in. The session itself is an HttpOnly cookie the page cannot
@@ -63,10 +52,4 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
   );
-}
-
-export function useSession(): Session {
-  const session = useContext(SessionContext);
-  if (!session) throw new Error('useSession needs a <SessionProvider>');
-  return session;
 }

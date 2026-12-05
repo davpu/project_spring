@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Hourglass } from 'react95';
-import { useSession } from '../../app/session/SessionProvider';
-import {
-  ForgotPasswordView,
-  LoginView,
-  RegisterView,
-  ResetPasswordView,
-  type AuthView,
-} from '../auth/auth-views';
+import { useSession } from '../../app/session/useSession';
+import { ForgotPasswordView } from '../auth/ForgotPasswordView';
+import { LoginView } from '../auth/LoginView';
+import { RegisterView } from '../auth/RegisterView';
+import { ResetPasswordView } from '../auth/ResetPasswordView';
+import type { AuthView } from '../auth/types';
 import { SpringShell } from './SpringShell';
 
 const VIEWS = {

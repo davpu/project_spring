@@ -55,3 +55,11 @@ export function formatDay(value: Date): string {
     month: 'short',
   }).format(value);
 }
+
+/** "4:07" for a duration in ms; never negative. */
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return `${minutes}:${seconds}`;
+}

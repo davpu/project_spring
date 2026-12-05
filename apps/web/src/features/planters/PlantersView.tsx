@@ -2,25 +2,22 @@ import { useState } from 'react';
 import type { PlanterDto } from '@org/shared';
 import { Button } from 'react95';
 import {
-  ConfirmDialog,
-  EmptyNote,
-  Loaded,
-  Muted,
-  SoilStatusText,
-  Stack,
-} from '../../components/win95';
-import { formatRelative, formatValue } from '../../lib/format';
-import { getThreshold, lastUpdate, soilStatus } from '../../lib/moisture';
-import { planters } from '../../api/endpoints';
-import { useResource } from '../../api/useResource';
-import type { Navigate } from '../spring/SpringShell';
-import {
   ActionCell,
   Cell,
   DataTable,
   Num,
   TableRow,
 } from '../../components/DataTable';
+import { EmptyNote } from '../../components/EmptyNote';
+import { Loaded } from '../../components/Loaded';
+import { Muted, Stack } from '../../components/layout';
+import { formatRelative, formatValue } from '../../lib/format';
+import { getThreshold, lastUpdate, soilStatus } from '../../lib/moisture';
+import { planters } from '../../api/endpoints';
+import { useResource } from '../../api/useResource';
+import type { Navigate } from '../spring/SpringShell';
+import { DeletePlanterDialog } from './DeletePlanterDialog';
+import { SoilStatusText } from './SoilStatusText';
 
 export function PlantersView({ go }: { go: Navigate }) {
   const list = useResource(
@@ -99,20 +96,14 @@ export function PlantersView({ go }: { go: Navigate }) {
       </Loaded>
 
       {toDelete && (
-        <ConfirmDialog
-          title="Delete planter"
-          confirmLabel="Delete"
-          onConfirm={async () => {
-            await planters.remove(toDelete.id);
+        <DeletePlanterDialog
+          planter={toDelete}
+          onDeleted={() => {
             setToDelete(null);
             list.reload();
           }}
           onCancel={() => setToDelete(null)}
-        >
-          Delete <b>{toDelete.name}</b> with its plants and all of its readings?
-          This cannot be undone. If the node keeps sending data, the planter
-          will show up again, empty.
-        </ConfirmDialog>
+        />
       )}
     </Stack>
   );

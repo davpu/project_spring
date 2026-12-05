@@ -2,8 +2,9 @@ import { useId } from 'react';
 import { PLANT_LIFECYCLES, type PlantDto } from '@org/shared';
 import { SelectNative } from 'react95';
 import { z } from 'zod';
-import { FieldRow, TextField } from '../../components/TextField';
-import { FormDialog } from '../../components/win95';
+import { FieldRow } from '../../components/FieldRow';
+import { FormDialog } from '../../components/FormDialog';
+import { TextField } from '../../components/TextField';
 import { requiredText, useForm } from '../../lib/useForm';
 import { plants } from '../../api/endpoints';
 

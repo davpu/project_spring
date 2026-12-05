@@ -1,16 +1,8 @@
-import { createContext, useContext, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, Window, WindowContent, WindowHeader } from 'react95';
 import styled from 'styled-components';
+import { DesktopWindowContext } from './useDesktopWindow';
 import type { WindowSpec } from './windows';
-
-type DesktopWindowControls = { close: () => void };
-
-const DesktopWindowContext = createContext<DesktopWindowControls | null>(null);
-
-/** Lets a window's content close its window; null outside a desktop window. */
-export function useDesktopWindow() {
-  return useContext(DesktopWindowContext);
-}
 
 const Positioned = styled(Window)<{ $width: number }>`
   position: absolute;
