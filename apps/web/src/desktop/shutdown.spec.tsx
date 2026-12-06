@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { USER, renderApp, startApi } from '../test/render-app';
 import { closeTab, restart, wasBootRequested } from './power';
 
@@ -39,6 +39,25 @@ describe('Shut Down', () => {
       screen.queryByRole('dialog', { name: 'Shut Down Windows' }),
     ).toBeNull();
     expect(restart).not.toHaveBeenCalled();
+  });
+
+  it('focuses Yes, keeps the rest of the desktop out of reach and closes on Escape', async () => {
+    await renderApp();
+    const dialog = openShutdownDialog();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Yes' }),
+      ),
+    );
+    // Modal: the desktop behind is hidden from assistive technology.
+    expect(screen.queryByRole('button', { name: /start/i })).toBeNull();
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Shut Down Windows' }),
+      ).toBeNull(),
+    );
+    expect(screen.getByRole('button', { name: /start/i })).toBeTruthy();
   });
 
   it('shuts down, tries to close the tab and powers on again', async () => {

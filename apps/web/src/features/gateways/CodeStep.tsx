@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { CreatePairingCodeResponse } from '@org/shared';
 import { Button } from '../../ui/Button';
 import { Frame } from '../../ui/Frame';
-import { Dialog } from '../../components/Dialog';
+import { Dialog } from '../../ui/Dialog';
 import { FormError } from '../../components/FormError';
 import { Actions, Muted, Stack } from '../../components/layout';
 import { formatCountdown } from '../../lib/format';

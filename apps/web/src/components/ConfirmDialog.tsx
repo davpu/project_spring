@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { describeError } from '../api/client';
 import { trackBusy } from '../lib/busy';
-import { Dialog } from './Dialog';
+import { Dialog } from '../ui/Dialog';
 import { FormError } from './FormError';
 import { Actions } from './layout';
 

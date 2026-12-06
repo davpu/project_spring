@@ -1,76 +1,13 @@
-import { Window, WindowContent, WindowHeader } from 'react95';
-import { Button } from '../ui/Button';
-import styled from 'styled-components';
+import {
+  TitleBarButton,
+  Window,
+  WindowContent,
+  WindowHeader,
+} from '../ui/Window';
+import styles from './DesktopWindow.module.css';
 import { DesktopWindowContext } from './useDesktopWindow';
 import { useWindowGeometry } from './useWindowGeometry';
 import type { WindowSpec } from './windows';
-
-const Positioned = styled(Window)`
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-
-  &[hidden] {
-    display: none;
-  }
-`;
-
-const Header = styled(WindowHeader)`
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  user-select: none;
-  touch-action: none;
-`;
-
-const Title = styled.span`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  overflow: hidden;
-  white-space: nowrap;
-`;
-
-const Controls = styled.span`
-  display: flex;
-  flex: none;
-  gap: 2px;
-`;
-
-/** Scrolls when the window is smaller than what it shows. */
-const Content = styled(WindowContent)`
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-`;
-
-/** The diagonal grip in the bottom-right corner. */
-const ResizeGrip = styled.div`
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 14px;
-  height: 14px;
-  cursor: nwse-resize;
-  touch-action: none;
-  background: linear-gradient(
-    135deg,
-    transparent 0 45%,
-    ${({ theme }) => theme.borderDark} 45% 52%,
-    transparent 52% 65%,
-    ${({ theme }) => theme.borderDark} 65% 72%,
-    transparent 72% 85%,
-    ${({ theme }) => theme.borderDark} 85% 92%,
-    transparent 92%
-  );
-`;
-
-const Glyph = styled.span`
-  font-weight: bold;
-  transform: translateY(-1px);
-`;
 
 /** Keeps a click on a title-bar button from starting a drag or maximising. */
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
@@ -106,11 +43,12 @@ export function DesktopWindow({
   const { rect, maximized, fixed } = geometry;
 
   return (
-    <Positioned
+    <Window
       ref={geometry.elementRef}
       role="dialog"
       aria-label={title}
       hidden={hidden}
+      className={styles.window}
       style={{
         left: rect.x,
         top: rect.y,
@@ -121,35 +59,43 @@ export function DesktopWindow({
       }}
       onPointerDown={onFocus}
     >
-      <Header
+      <WindowHeader
         active={active}
+        className={styles.header}
         onDoubleClick={geometry.toggleMaximize}
         {...geometry.moveHandlers}
-      >
-        <Title>
-          {spec.smallIcon}
-          {title}
-        </Title>
-        <Controls onPointerDown={stop} onDoubleClick={stop}>
-          {!fixed && (
-            <Button
-              size="sm"
-              square
-              aria-label={maximized ? 'Restore' : 'Maximize'}
-              onClick={geometry.toggleMaximize}
-            >
-              <Glyph aria-hidden>{maximized ? '❐' : '□'}</Glyph>
-            </Button>
-          )}
-          <Button size="sm" square aria-label="Close" onClick={onClose}>
-            <Glyph aria-hidden>×</Glyph>
-          </Button>
-        </Controls>
-      </Header>
+        title={
+          <>
+            {spec.smallIcon}
+            {title}
+          </>
+        }
+        controls={
+          <span
+            style={{ display: 'contents' }}
+            onPointerDown={stop}
+            onDoubleClick={stop}
+          >
+            {!fixed && (
+              <TitleBarButton
+                aria-label={maximized ? 'Restore' : 'Maximize'}
+                onClick={geometry.toggleMaximize}
+              >
+                {maximized ? '❐' : '□'}
+              </TitleBarButton>
+            )}
+            <TitleBarButton aria-label="Close" onClick={onClose}>
+              ×
+            </TitleBarButton>
+          </span>
+        }
+      />
       <DesktopWindowContext.Provider value={{ close: onClose }}>
-        <Content>{spec.content}</Content>
+        <WindowContent className={styles.content}>{spec.content}</WindowContent>
       </DesktopWindowContext.Provider>
-      {!maximized && <ResizeGrip aria-hidden {...geometry.resizeHandlers} />}
-    </Positioned>
+      {!maximized && (
+        <div aria-hidden className={styles.grip} {...geometry.resizeHandlers} />
+      )}
+    </Window>
   );
 }
