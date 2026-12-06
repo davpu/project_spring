@@ -8,5 +8,3 @@ export function App() {
     </SessionProvider>
   );
 }
-
-export default App;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useMatch, useNavigate } from '@tanstack/react-router';
 import { Hourglass } from 'react95';
 import { useSession } from '../../app/session/useSession';
 import { ForgotPasswordView } from '../auth/ForgotPasswordView';
@@ -15,30 +15,35 @@ const VIEWS = {
   forgot: ForgotPasswordView,
 } satisfies Record<AuthView, unknown>;
 
-/** Everything the Spring app does happens inside its desktop window. */
+/**
+ * Everything the Spring app does happens inside its desktop window: the
+ * logon until someone is signed in, then the page the URL points at.
+ */
 export function SpringApp() {
   const { user, status, setUser } = useSession();
-  const location = useLocation();
   const navigate = useNavigate();
+  const resetLink = useMatch({
+    from: '/spring/reset-password',
+    shouldThrow: false,
+  });
   const [view, setView] = useState<AuthView>('login');
   const [notice, setNotice] = useState<string | null>(null);
 
-  // The link in the password-reset email lands here.
-  if (location.pathname === '/reset-password') {
-    const token = new URLSearchParams(location.search).get('token');
+  // The link in the password-reset email lands here. The notice it leaves
+  // behind lives in this component, which stays mounted on the way to `/`.
+  if (resetLink) {
+    const backToLogon = (message: string | null) => {
+      setNotice(message);
+      setView('login');
+      void navigate({ to: '/', replace: true });
+    };
     return (
       <ResetPasswordView
-        token={token}
-        onSuccess={() => {
-          setNotice('Password updated. Log on with your new password.');
-          setView('login');
-          navigate('/', { replace: true });
-        }}
-        onCancel={() => {
-          setNotice(null);
-          setView('login');
-          navigate('/', { replace: true });
-        }}
+        token={resetLink.search.token ?? null}
+        onSuccess={() =>
+          backToLogon('Password updated. Log on with your new password.')
+        }
+        onCancel={() => backToLogon(null)}
       />
     );
   }

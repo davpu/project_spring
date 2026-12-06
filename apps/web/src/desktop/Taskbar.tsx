@@ -16,7 +16,8 @@ import { Rundll1 } from '@react95/icons/Rundll1';
 import { Settings } from '@react95/icons/Settings';
 import styled from 'styled-components';
 import { Clock } from './Clock';
-import type { WindowId, WindowSpec } from './windows';
+import type { WindowId } from './window-search';
+import type { WindowSpec } from './windows';
 
 const Bar = styled(AppBar)`
   top: auto;

@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router';
 import type { GatewayDto, PlanterDto } from '@org/shared';
 import { Button, GroupBox } from 'react95';
 import {
@@ -15,18 +16,16 @@ import { formatRelative, formatValue } from '../../lib/format';
 import { getThreshold, lastUpdate } from '../../lib/moisture';
 import { MoistureBar } from '../planters/MoistureBar';
 import { SoilStatusText } from '../planters/SoilStatusText';
-import type { Navigate } from '../spring/SpringShell';
 import { planterStatus, summarize } from './attention';
 
 export function Overview({
   items,
   gatewayItems,
-  go,
 }: {
   items: PlanterDto[];
   gatewayItems: GatewayDto[];
-  go: Navigate;
 }) {
+  const navigate = useNavigate();
   const now = Date.now();
   const { dry, stale, offline, online, attention } = summarize(
     items,
@@ -35,7 +34,10 @@ export function Overview({
   );
 
   const openPlanter = (id: string) => () =>
-    go({ tab: 'planters', planterId: id });
+    void navigate({
+      to: '/planters/$planterId',
+      params: { planterId: id },
+    });
 
   return (
     <Stack>
@@ -83,7 +85,10 @@ export function Overview({
             {offline.map((g) => (
               <Row key={g.id}>
                 <Status tone="warn">Gateway offline</Status>
-                <TextLink type="button" onClick={() => go({ tab: 'gateways' })}>
+                <TextLink
+                  type="button"
+                  onClick={() => void navigate({ to: '/gateways' })}
+                >
                   {g.name}
                 </TextLink>
                 <Muted>last seen {formatRelative(g.lastSeenAt, now)}</Muted>

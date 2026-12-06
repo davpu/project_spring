@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { useSession } from '../app/session/useSession';
 import { BootScreen } from './BootScreen';
@@ -12,7 +11,8 @@ import { ShuttingDownScreen } from './ShuttingDownScreen';
 import { Taskbar } from './Taskbar';
 import { usePowerState } from './usePowerState';
 import { useWindowStack } from './useWindowStack';
-import { WINDOWS, type WindowId } from './windows';
+import type { WindowId } from './window-search';
+import { WINDOWS } from './windows';
 
 const Screen = styled.div`
   position: fixed;
@@ -33,12 +33,8 @@ const Icons = styled.div`
 
 export function Desktop() {
   const [selected, setSelected] = useState<WindowId | null>(null);
-  const location = useLocation();
-  // The password-reset link from the email opens the Spring window by itself.
   const { stack, minimized, activeId, focus, minimize, close, reset } =
-    useWindowStack(() =>
-      location.pathname === '/reset-password' ? ['app'] : [],
-    );
+    useWindowStack();
   const { power, shutDown } = usePowerState();
   const [shutdownDialog, setShutdownDialog] = useState(false);
   const { user, logout } = useSession();
@@ -50,7 +46,7 @@ export function Desktop() {
     if (choice === 'logoff') {
       // "Close all programs and log on as a different user"
       void logout();
-      reset(['app']);
+      reset(['spring']);
     }
   };
 
@@ -81,7 +77,7 @@ export function Desktop() {
         <DesktopWindow
           key={w.id}
           spec={w}
-          title={w.id === 'app' && !user ? 'Welcome to Spring' : undefined}
+          title={w.id === 'spring' && !user ? 'Welcome to Spring' : undefined}
           hidden={minimized.includes(w.id)}
           active={w.id === activeId}
           zIndex={10 + stack.indexOf(w.id)}

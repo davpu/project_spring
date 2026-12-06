@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { Button } from 'react95';
 import { EmptyNote } from '../../components/EmptyNote';
 import { Loaded, type QueryState } from '../../components/Loaded';
 import { gatewayListQuery, planterListQuery } from '../../api/queries';
-import type { Navigate } from '../spring/SpringShell';
 import { Overview } from './Overview';
 
-export function DashboardView({ go }: { go: Navigate }) {
+export function DashboardView() {
+  const navigate = useNavigate();
   // The same queries the Planters and Gateways tabs use, so switching tabs
   // shows cached data straight away.
   const planterList = useQuery(planterListQuery());
@@ -36,7 +37,9 @@ export function DashboardView({ go }: { go: Navigate }) {
             action={
               <Button
                 primary
-                onClick={() => go({ tab: 'gateways', pair: true })}
+                onClick={() =>
+                  void navigate({ to: '/gateways', search: { pair: true } })
+                }
               >
                 Pair a gateway...
               </Button>
@@ -46,7 +49,7 @@ export function DashboardView({ go }: { go: Navigate }) {
             here. Pair one to see your plants on this page.
           </EmptyNote>
         ) : (
-          <Overview items={items} gatewayItems={gatewayItems} go={go} />
+          <Overview items={items} gatewayItems={gatewayItems} />
         )
       }
     </Loaded>

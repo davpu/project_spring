@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import type { PlanterDto } from '@org/shared';
 import { Button } from 'react95';
 import {
@@ -15,11 +16,11 @@ import { Muted, Stack } from '../../components/layout';
 import { formatRelative, formatValue } from '../../lib/format';
 import { getThreshold, lastUpdate, soilStatus } from '../../lib/moisture';
 import { planterListQuery } from '../../api/queries';
-import type { Navigate } from '../spring/SpringShell';
 import { DeletePlanterDialog } from './DeletePlanterDialog';
 import { SoilStatusText } from './SoilStatusText';
 
-export function PlantersView({ go }: { go: Navigate }) {
+export function PlantersView() {
+  const navigate = useNavigate();
   const list = useQuery(planterListQuery());
   const [toDelete, setToDelete] = useState<PlanterDto | null>(null);
   const now = Date.now();
@@ -76,7 +77,12 @@ export function PlantersView({ go }: { go: Navigate }) {
                   <ActionCell>
                     <Button
                       size="sm"
-                      onClick={() => go({ tab: 'planters', planterId: p.id })}
+                      onClick={() =>
+                        void navigate({
+                          to: '/planters/$planterId',
+                          params: { planterId: p.id },
+                        })
+                      }
                     >
                       Detail
                     </Button>

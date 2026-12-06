@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import type { GatewayDto } from '@org/shared';
 import { Button } from 'react95';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -16,17 +17,14 @@ import { Muted, Row, Stack } from '../../components/layout';
 import { formatDate, formatRelative } from '../../lib/format';
 import { useUnpairGateway } from '../../api/mutations';
 import { gatewayListQuery, keys } from '../../api/queries';
-import type { Navigate } from '../spring/SpringShell';
 import { GatewayStatus } from './GatewayStatus';
 import { PairDialog } from './PairDialog';
 
-export function GatewaysView({
-  pairNow,
-  go,
-}: {
-  pairNow: boolean;
-  go: Navigate;
-}) {
+const route = getRouteApi('/spring/gateways');
+
+export function GatewaysView() {
+  const pairNow = route.useSearch({ select: (search) => !!search.pair });
+  const navigate = useNavigate();
   const list = useQuery(gatewayListQuery());
   const queryClient = useQueryClient();
   const unpair = useUnpairGateway();
@@ -40,8 +38,15 @@ export function GatewaysView({
   };
   const closePairing = () => {
     setPairingOpen(false);
-    // Forget the "open the dialog" request so it does not reopen on re-render.
-    if (pairNow) go({ tab: 'gateways' });
+    // Forget the "open the dialog" request so Back or a reload does not
+    // open it again.
+    if (pairNow) {
+      void navigate({
+        to: '/gateways',
+        search: (prev) => ({ ...prev, pair: undefined }),
+        replace: true,
+      });
+    }
   };
 
   const now = Date.now();

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { Button } from 'react95';
 import { EmptyNote } from '../../components/EmptyNote';
 import { Loaded } from '../../components/Loaded';
@@ -17,14 +18,13 @@ import { RenameDialog } from './RenameDialog';
 import { SoilStatusText } from './SoilStatusText';
 import { ThresholdBox } from './ThresholdBox';
 
-/** Mounted with `key={id}` by the shell, so each planter starts from scratch. */
-export function PlanterView({
-  id,
-  onBack,
-}: {
-  id: string;
-  onBack: () => void;
-}) {
+const route = getRouteApi('/spring/planters/$planterId');
+
+/** Remounted for each planter (see the route), so each starts from scratch. */
+export function PlanterView() {
+  const { planterId: id } = route.useParams();
+  const navigate = useNavigate();
+  const onBack = () => void navigate({ to: '/planters' });
   const planter = useQuery(planterQuery(id));
   const [threshold, setThresholdValue] = useState(() => getThreshold(id));
   const [renaming, setRenaming] = useState(false);

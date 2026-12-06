@@ -31,8 +31,8 @@ describe('Shut Down', () => {
     vi.useRealTimers();
   });
 
-  it('closes the dialog on No without doing anything', () => {
-    renderApp();
+  it('closes the dialog on No without doing anything', async () => {
+    await renderApp();
     openShutdownDialog();
     fireEvent.click(screen.getByRole('button', { name: 'No' }));
     expect(
@@ -43,7 +43,7 @@ describe('Shut Down', () => {
 
   it('shuts down, tries to close the tab and powers on again', async () => {
     vi.useFakeTimers();
-    renderApp();
+    await renderApp();
     // Let the session check finish so its hourglass is gone before we start.
     await act(() => Promise.resolve());
     openShutdownDialog();
@@ -63,8 +63,8 @@ describe('Shut Down', () => {
     expect(restart).toHaveBeenCalledOnce();
   });
 
-  it('restarts through a page reload', () => {
-    renderApp();
+  it('restarts through a page reload', async () => {
+    await renderApp();
     openShutdownDialog();
     choose('Restart the app?');
     expect(restart).toHaveBeenCalledOnce();
@@ -78,7 +78,7 @@ describe('Shut Down', () => {
         ? { body: [] }
         : undefined,
     ).restore;
-    renderApp();
+    await renderApp();
     fireEvent.doubleClick(screen.getByText('Recycle Bin'));
     fireEvent.doubleClick(screen.getByText('Spring'));
     expect(await screen.findByText(USER.email)).toBeTruthy();
@@ -93,10 +93,10 @@ describe('Shut Down', () => {
     expect(screen.getByRole('form', { name: 'Log in' })).toBeTruthy();
   });
 
-  it('plays the boot sequence after a restart', () => {
+  it('plays the boot sequence after a restart', async () => {
     vi.useFakeTimers();
     vi.mocked(wasBootRequested).mockReturnValue(true);
-    renderApp();
+    await renderApp();
     expect(screen.getByText('Starting Spring 95...')).toBeTruthy();
     act(() => vi.advanceTimersByTime(800));
     expect(screen.getByText('Spring 95')).toBeTruthy();

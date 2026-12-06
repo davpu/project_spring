@@ -4,10 +4,10 @@ import {
   screen,
   type RenderResult,
 } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import type { GatewayDto, PlanterDto, UserDto } from '@org/shared';
-import App from '../app/App';
 import { Providers } from '../app/Providers';
+import { createAppRouter } from '../app/router';
 import { mockApi, type MockHandler } from './mock-api';
 
 /** Shared fixtures and helpers for the desktop and Spring window tests. */
@@ -68,14 +68,30 @@ export const emptyLists: MockHandler = ({ method, path }) =>
     ? { body: [] }
     : undefined;
 
-export const renderApp = (path = '/'): RenderResult =>
-  render(
+/**
+ * Renders the whole desktop at `path`. The router is returned so tests can
+ * check the URL and go back and forward.
+ */
+export async function renderApp(
+  path = '/',
+): Promise<RenderResult & { router: ReturnType<typeof createAppRouter> }> {
+  const router = createAppRouter(
+    createMemoryHistory({ initialEntries: [path] }),
+  );
+  // Resolve the first URL before rendering, as the browser build does while
+  // the page loads, so tests start on a settled desktop.
+  await router.load();
+  const result = render(
     <Providers>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </Providers>,
   );
+  return { ...result, router };
+}
+
+/** The current URL, path and search, e.g. `/planters?open=spring`. */
+export const currentUrl = (router: ReturnType<typeof createAppRouter>) =>
+  router.state.location.href;
 
 /** Double-clicks the Spring icon and waits for the window to show its content. */
 export async function openSpring() {

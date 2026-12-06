@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
+import { Outlet } from '@tanstack/react-router';
 import { Computer } from '@react95/icons/Computer';
 import { FolderExe } from '@react95/icons/FolderExe';
 import { RecycleEmpty } from '@react95/icons/RecycleEmpty';
-import { SpringApp } from '../features/spring/SpringApp';
-
-export type WindowId = 'computer' | 'app' | 'recycle';
+import type { WindowId } from './window-search';
 
 export type WindowSpec = {
   id: WindowId;
@@ -32,11 +31,12 @@ export const WINDOWS: WindowSpec[] = [
     ),
   },
   {
-    id: 'app',
+    id: 'spring',
     title: 'Spring',
     icon: <FolderExe variant="32x32_4" />,
     smallIcon: <FolderExe variant="16x16_4" />,
-    content: <SpringApp />,
+    // Whatever page of Spring the URL points at (see app/router.tsx).
+    content: <Outlet />,
     width: 820,
   },
   {

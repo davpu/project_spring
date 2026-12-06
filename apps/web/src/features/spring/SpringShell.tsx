@@ -1,25 +1,23 @@
-import { useState } from 'react';
+import { Outlet, useLocation, useNavigate } from '@tanstack/react-router';
 import { Button, Tab, TabBody, Tabs } from 'react95';
 import styled from 'styled-components';
 import { Muted } from '../../components/layout';
 import { useSession } from '../../app/session/useSession';
-import { DashboardView } from '../dashboard/DashboardView';
-import { GatewaysView } from '../gateways/GatewaysView';
-import { PlanterView } from '../planters/PlanterView';
-import { PlantersView } from '../planters/PlantersView';
 
-export type TabId = 'dashboard' | 'planters' | 'gateways';
+type TabId = 'dashboard' | 'planters' | 'gateways';
 
-/** Where the user is inside the Spring window. */
-export type Nav = {
-  tab: TabId;
-  /** Set while a planter's detail is open on the Planters tab. */
-  planterId: string | null;
-  /** Opens the pairing dialog as soon as the Gateways tab shows. */
-  pair: boolean;
-};
+const TAB_PATHS = {
+  dashboard: '/',
+  planters: '/planters',
+  gateways: '/gateways',
+} as const satisfies Record<TabId, string>;
 
-export type Navigate = (next: Partial<Nav>) => void;
+/** The tab a path belongs to; a planter's detail is on the Planters tab. */
+function tabOf(pathname: string): TabId {
+  if (pathname.startsWith('/planters')) return 'planters';
+  if (pathname.startsWith('/gateways')) return 'gateways';
+  return 'dashboard';
+}
 
 const Top = styled.div`
   display: flex;
@@ -36,18 +34,8 @@ const Body = styled(TabBody)`
 
 export function SpringShell() {
   const { user, logout } = useSession();
-  const [nav, setNav] = useState<Nav>({
-    tab: 'dashboard',
-    planterId: null,
-    pair: false,
-  });
-  const go: Navigate = (next) =>
-    setNav((current) => ({
-      ...current,
-      planterId: null,
-      pair: false,
-      ...next,
-    }));
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const navigate = useNavigate();
 
   return (
     <div>
@@ -55,28 +43,27 @@ export function SpringShell() {
         <Muted>
           Logged on as <b>{user?.email}</b>
         </Muted>
-        <Button size="sm" onClick={() => void logout()}>
+        <Button
+          size="sm"
+          onClick={() =>
+            // The next person to log on starts on the dashboard, not on a
+            // planter of someone else's.
+            void logout().finally(() => navigate({ to: '/' }))
+          }
+        >
           Log out
         </Button>
       </Top>
-      <Tabs value={nav.tab} onChange={(value: TabId) => go({ tab: value })}>
+      <Tabs
+        value={tabOf(pathname)}
+        onChange={(tab: TabId) => void navigate({ to: TAB_PATHS[tab] })}
+      >
         <Tab value="dashboard">Dashboard</Tab>
         <Tab value="planters">Planters</Tab>
         <Tab value="gateways">Gateways</Tab>
       </Tabs>
       <Body>
-        {nav.tab === 'dashboard' && <DashboardView go={go} />}
-        {nav.tab === 'planters' &&
-          (nav.planterId ? (
-            <PlanterView
-              key={nav.planterId}
-              id={nav.planterId}
-              onBack={() => go({ tab: 'planters' })}
-            />
-          ) : (
-            <PlantersView go={go} />
-          ))}
-        {nav.tab === 'gateways' && <GatewaysView pairNow={nav.pair} go={go} />}
+        <Outlet />
       </Body>
     </div>
   );

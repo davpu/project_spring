@@ -1,7 +1,14 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import type { GatewayDto, PlanterDetailDto } from '@org/shared';
 import {
   USER,
+  currentUrl,
   emptyLists,
   gateway,
   minutesAgo,
@@ -11,6 +18,7 @@ import {
   startApi,
   type,
 } from '../test/render-app';
+import type { MockHandler } from '../test/mock-api';
 
 let restore: () => void = () => undefined;
 afterEach(() => {
@@ -24,31 +32,59 @@ describe('desktop', () => {
     restore = startApi(() => undefined, false).restore;
   });
 
-  it('renders the desktop icons and the Start button', () => {
-    renderApp();
+  it('renders the desktop icons and the Start button', async () => {
+    await renderApp();
     expect(screen.getByText('My Computer')).toBeTruthy();
     expect(screen.getByText('Recycle Bin')).toBeTruthy();
     expect(screen.getByText('Spring')).toBeTruthy();
     expect(screen.getByRole('button', { name: /start/i })).toBeTruthy();
   });
 
-  it('opens a window on double click and closes it again', () => {
-    renderApp();
+  it('opens a window on double click and closes it again', async () => {
+    const { router } = await renderApp();
     fireEvent.doubleClick(screen.getByText('Recycle Bin'));
-    expect(screen.getByRole('dialog', { name: 'Recycle Bin' })).toBeTruthy();
+    expect(
+      await screen.findByRole('dialog', { name: 'Recycle Bin' }),
+    ).toBeTruthy();
+    expect(currentUrl(router)).toBe('/?open=recycle');
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('dialog', { name: 'Recycle Bin' })).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Recycle Bin' })).toBeNull(),
+    );
+    expect(currentUrl(router)).toBe('/');
   });
 
-  it('toggles the Start menu', () => {
-    renderApp();
+  it('restores open and minimised windows from the URL', async () => {
+    const { router } = await renderApp('/?open=recycle,computer&min=computer');
+    expect(screen.getByRole('dialog', { name: 'Recycle Bin' })).toBeTruthy();
+    // Minimised: on the taskbar, but not on screen.
+    expect(screen.queryByRole('dialog', { name: 'My Computer' })).toBeNull();
+
+    const taskbar = screen.getByRole('banner');
+    fireEvent.click(
+      within(taskbar).getByRole('button', { name: 'My Computer' }),
+    );
+    expect(
+      await screen.findByRole('dialog', { name: 'My Computer' }),
+    ).toBeTruthy();
+    expect(currentUrl(router)).toBe('/?open=recycle,computer');
+  });
+
+  it('ignores windows it does not know in the URL', async () => {
+    await renderApp('/?open=solitaire,recycle&min=spring');
+    expect(screen.getByRole('dialog', { name: 'Recycle Bin' })).toBeTruthy();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  });
+
+  it('toggles the Start menu', async () => {
+    await renderApp();
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
     expect(screen.getByText('Shut Down...')).toBeTruthy();
   });
 
   it('titles the Spring window as a logon dialog until you log in', async () => {
-    renderApp();
+    await renderApp();
     fireEvent.doubleClick(screen.getByText('Spring'));
     expect(
       await screen.findByRole('dialog', { name: 'Welcome to Spring' }),
@@ -56,16 +92,18 @@ describe('desktop', () => {
     expect(await screen.findByRole('form', { name: 'Log in' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(
-      screen.queryByRole('dialog', { name: 'Welcome to Spring' }),
-    ).toBeNull();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Welcome to Spring' }),
+      ).toBeNull(),
+    );
   });
 });
 
 describe('logon', () => {
   it('shows validation errors only after submitting', async () => {
     restore = startApi(() => undefined, false).restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     await screen.findByRole('form', { name: 'Log in' });
 
@@ -86,7 +124,7 @@ describe('logon', () => {
           : undefined,
       false,
     ).restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     await screen.findByRole('form', { name: 'Log in' });
 
@@ -107,7 +145,7 @@ describe('logon', () => {
       return emptyLists({ method, path, body: undefined });
     }, false);
     restore = api.restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     await screen.findByRole('form', { name: 'Log in' });
 
@@ -139,7 +177,7 @@ describe('logon', () => {
       return emptyLists({ method, path, body: undefined });
     }, false);
     restore = api.restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     await screen.findByRole('form', { name: 'Log in' });
 
@@ -157,7 +195,7 @@ describe('logon', () => {
 
   it('goes back to login when sign-up is cancelled', async () => {
     restore = startApi(() => undefined, false).restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     await screen.findByRole('form', { name: 'Log in' });
     fireEvent.click(screen.getByRole('button', { name: 'Sign Up...' }));
@@ -174,7 +212,7 @@ describe('logon', () => {
           : undefined,
       false,
     ).restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     await screen.findByRole('form', { name: 'Log in' });
 
@@ -196,7 +234,7 @@ describe('logon', () => {
       false,
     );
     restore = api.restore;
-    renderApp('/reset-password?token=abc123');
+    await renderApp('/reset-password?token=abc123');
 
     const form = await screen.findByRole('form', { name: 'New password' });
     expect(form).toBeTruthy();
@@ -229,7 +267,7 @@ describe('logon', () => {
           : undefined,
       false,
     ).restore;
-    renderApp('/reset-password?token=stale');
+    await renderApp('/reset-password?token=stale');
     await screen.findByRole('form', { name: 'New password' });
 
     type('New password:', 'Sunflower7');
@@ -246,7 +284,7 @@ describe('logon', () => {
 
   it('explains a reset link that has no token', async () => {
     restore = startApi(() => undefined, false).restore;
-    renderApp('/reset-password');
+    await renderApp('/reset-password');
     expect((await screen.findByRole('alert')).textContent).toContain(
       'incomplete',
     );
@@ -258,11 +296,75 @@ describe('signed in', () => {
   const openTab = async (tab: 'Planters' | 'Gateways') => {
     await openSpring();
     fireEvent.click(await screen.findByRole('tab', { name: tab }));
+    // The dashboard has Detail and Pair buttons too: wait until it is gone.
+    await screen.findByRole('tab', { name: tab, selected: true });
   };
+
+  /** Lists for the dashboard and a detail with no readings for planter p1. */
+  const planterApi: MockHandler = ({ method, path }) => {
+    if (method !== 'GET') return undefined;
+    if (path === '/planters') return { body: [planter()] };
+    if (path === '/gateways') return { body: [gateway()] };
+    if (path === '/planters/p1') return { body: { ...planter(), plants: [] } };
+    if (path.startsWith('/planters/p1/readings')) {
+      return {
+        body: {
+          metric: 'soilHumidity',
+          bucket: 'raw',
+          from: '',
+          to: '',
+          points: [],
+        },
+      };
+    }
+    return undefined;
+  };
+
+  it('opens the Spring window on a shared link to a planter', async () => {
+    restore = startApi(planterApi).restore;
+    const { router } = await renderApp('/planters/p1');
+    expect(await screen.findByRole('group', { name: 'Metric' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Planters', selected: true }));
+    expect(currentUrl(router)).toBe('/planters/p1?open=spring');
+  });
+
+  it('puts each page in the history, so Back works', async () => {
+    restore = startApi(planterApi).restore;
+    const { router } = await renderApp();
+    await openTab('Planters');
+    fireEvent.click(await screen.findByRole('button', { name: 'Detail' }));
+    await screen.findByRole('group', { name: 'Metric' });
+    expect(currentUrl(router)).toBe('/planters/p1?open=spring');
+
+    act(() => router.history.back());
+    expect(await screen.findByText('Every planter reported by your gateways.'));
+    act(() => router.history.back());
+    expect(
+      await screen.findByRole('tab', { name: 'Dashboard', selected: true }),
+    ).toBeTruthy();
+  });
+
+  it('goes back to the desktop path when the Spring window closes', async () => {
+    restore = startApi(planterApi).restore;
+    const { router } = await renderApp('/planters?open=recycle,spring');
+    const spring = await screen.findByRole('dialog', { name: 'Spring' });
+    fireEvent.click(within(spring).getByRole('button', { name: 'Close' }));
+
+    await waitFor(() => expect(currentUrl(router)).toBe('/?open=recycle'));
+    expect(screen.getByRole('dialog', { name: 'Recycle Bin' })).toBeTruthy();
+  });
+
+  it('says so in the Spring window when a page does not exist', async () => {
+    restore = startApi(emptyLists).restore;
+    await renderApp('/compost');
+    expect(await screen.findByText('Page not found')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Dashboard' }));
+    expect(await screen.findByText('Pair your first gateway')).toBeTruthy();
+  });
 
   it('asks for a first gateway when there is none', async () => {
     restore = startApi(emptyLists).restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     expect(await screen.findByText('Pair your first gateway')).toBeTruthy();
     // The button jumps to the Gateways tab with the pairing dialog open.
@@ -303,7 +405,7 @@ describe('signed in', () => {
       }
       return undefined;
     }).restore;
-    renderApp();
+    await renderApp();
     await openSpring();
 
     // The dry planter is named twice: under "Needs attention" and in the table.
@@ -345,7 +447,7 @@ describe('signed in', () => {
       }
       return undefined;
     }).restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     expect(await screen.findByText('Gateway offline')).toBeTruthy();
     expect(screen.getAllByText('Gateway offline')).toHaveLength(1);
@@ -358,7 +460,7 @@ describe('signed in', () => {
         ? { status: 401, body: { statusCode: 401, message: 'Unauthorized' } }
         : undefined,
     ).restore;
-    renderApp();
+    await renderApp();
     await openSpring();
     expect(await screen.findByRole('form', { name: 'Log in' })).toBeTruthy();
   });
@@ -374,7 +476,7 @@ describe('signed in', () => {
       }
       return undefined;
     }).restore;
-    renderApp();
+    await renderApp();
     await openTab('Planters');
 
     const row = (await screen.findByText('Basil box')).closest('tr');
@@ -407,7 +509,7 @@ describe('signed in', () => {
       return undefined;
     });
     restore = api.restore;
-    renderApp();
+    await renderApp();
     await openTab('Planters');
 
     const row = (await screen.findByText('Basil box')).closest('tr');
@@ -478,7 +580,7 @@ describe('signed in', () => {
       return undefined;
     });
     restore = api.restore;
-    renderApp();
+    await renderApp();
     await openTab('Planters');
     fireEvent.click(await screen.findByRole('button', { name: 'Detail' }));
 
@@ -552,7 +654,7 @@ describe('signed in', () => {
       }
       return undefined;
     }).restore;
-    renderApp();
+    await renderApp();
     await openTab('Planters');
     fireEvent.click(await screen.findByRole('button', { name: 'Detail' }));
 
@@ -620,7 +722,7 @@ describe('signed in', () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const api = pairingApi();
     restore = api.restore;
-    renderApp();
+    await renderApp();
     await openTab('Gateways');
     fireEvent.click(
       await screen.findByRole('button', { name: 'Pair a gateway...' }),
@@ -649,7 +751,7 @@ describe('signed in', () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const api = pairingApi();
     restore = api.restore;
-    renderApp();
+    await renderApp();
     await openTab('Gateways');
     fireEvent.click(
       await screen.findByRole('button', { name: 'Pair a gateway...' }),
@@ -676,7 +778,7 @@ describe('signed in', () => {
       return undefined;
     });
     restore = api.restore;
-    renderApp();
+    await renderApp();
     await openTab('Gateways');
 
     await screen.findByText('Online');
