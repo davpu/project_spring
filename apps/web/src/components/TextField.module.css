@@ -1,0 +1,14 @@
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.message {
+  font-size: 14px;
+  color: var(--c-material-text-disabled);
+}
+
+.error {
+  color: #c00;
+}

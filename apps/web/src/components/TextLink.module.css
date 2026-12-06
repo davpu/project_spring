@@ -1,0 +1,8 @@
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--c-anchor);
+  font: inherit;
+  text-decoration: underline;
+}

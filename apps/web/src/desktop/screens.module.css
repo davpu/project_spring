@@ -1,0 +1,95 @@
+/* Shared backdrops for the boot, shut-down and power-off screens. */
+.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+}
+
+.black {
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #aaa;
+}
+
+.bootTitle {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 56px);
+  font-weight: bold;
+}
+
+/* A monitor's amber standby light, the only hint that a click wakes it. */
+.powerLed {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffb000;
+  box-shadow: 0 0 6px 2px #ffb00080;
+  animation: standby 2s ease-in-out infinite;
+}
+
+@keyframes standby {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.sky {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+  background:
+    radial-gradient(ellipse 18% 8% at 20% 25%, #fff9 40%, transparent 70%),
+    radial-gradient(ellipse 22% 9% at 75% 18%, #fff8 40%, transparent 70%),
+    radial-gradient(ellipse 25% 10% at 65% 70%, #fff7 40%, transparent 70%),
+    radial-gradient(ellipse 20% 8% at 25% 78%, #fff8 40%, transparent 70%),
+    linear-gradient(#1d4fc4, #6fa6f0);
+}
+
+/* The scrolling colour strip from the bottom of the Win95 boot screen. */
+.progressStrip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 12px;
+  background: linear-gradient(
+      90deg,
+      #000080,
+      #1084d0,
+      #a0e0ff,
+      #1084d0,
+      #000080
+    )
+    0 0 / 400px 100% repeat-x;
+  animation: scroll 1.2s linear infinite;
+}
+
+@keyframes scroll {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 400px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .powerLed,
+  .progressStrip {
+    animation: none;
+  }
+}

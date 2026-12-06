@@ -1,0 +1,22 @@
+/* Win95 had no transparency, so it greyed the screen with a dither pattern. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0 / 2px
+    2px;
+}
+
+.viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+
+.popup {
+  outline: none;
+}

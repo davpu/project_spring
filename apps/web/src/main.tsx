@@ -1,8 +1,11 @@
 import { StrictMode } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { RouterProvider } from '@tanstack/react-router';
 import * as ReactDOM from 'react-dom/client';
-import App from './app/app';
-import { Providers } from './app/providers';
+import './ui/global.css';
+import { Providers } from './app/Providers';
+import { createAppRouter } from './app/router';
+
+const router = createAppRouter();
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,
@@ -11,9 +14,7 @@ const root = ReactDOM.createRoot(
 root.render(
   <StrictMode>
     <Providers>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </Providers>
   </StrictMode>,
 );

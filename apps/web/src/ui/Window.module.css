@@ -1,0 +1,59 @@
+.window {
+  position: relative;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 2px solid;
+  border-color: var(--bevel-window-colors);
+  box-shadow: var(--shadow-window), var(--bevel-window-shadow);
+  background: var(--c-material);
+  color: var(--c-material-text);
+  font-size: 1rem;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  /* 33px plus the 2px border, as in react95. */
+  box-sizing: content-box;
+  height: 33px;
+  padding: 0 3px 0 0.25rem;
+  border: 2px solid var(--c-material);
+  background: var(--c-header);
+  color: var(--c-header-text);
+  font-weight: bold;
+  line-height: 33px;
+  user-select: none;
+}
+
+.inactive {
+  background: var(--c-header-inactive);
+  color: var(--c-header-inactive-text);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+/* The glyph sits a pixel high in the Win95 caption buttons. */
+.glyph {
+  font-weight: bold;
+  transform: translateY(-1px);
+}
+
+.content {
+  padding: 16px;
+}

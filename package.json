@@ -7,24 +7,24 @@
     "contract:gen": "nx run shared:contract-gen",
     "db:generate": "drizzle-kit generate --config libs/db/drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config libs/db/drizzle.config.ts",
-    "db:studio": "drizzle-kit studio --config libs/db/drizzle.config.ts"
+    "db:studio": "drizzle-kit studio --config libs/db/drizzle.config.ts",
+    "db:seed": "jiti apps/api/src/dev/seed.ts"
   },
   "private": true,
   "dependencies": {
-    "@emotion/is-prop-valid": "^1.4.0",
+    "@base-ui/react": "~1.9.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
     "@react95/icons": "2.8.0",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-router": "~1.170.46",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "6.30.6",
-    "react95": "4.0.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.0",
-    "styled-components": "^6.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

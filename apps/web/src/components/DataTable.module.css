@@ -1,0 +1,102 @@
+/* Narrow windows scroll the table sideways, frame and all. */
+.scroll {
+  overflow-x: auto;
+}
+
+/* A sunken frame, two pixels deep, around the table. */
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 2px solid;
+  border-color: var(--c-border-dark) var(--c-border-lightest)
+    var(--c-border-lightest) var(--c-border-dark);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.frame::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border: 2px solid;
+  border-color: var(--c-border-darkest) var(--c-border-light)
+    var(--c-border-light) var(--c-border-darkest);
+  pointer-events: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 1rem;
+}
+
+/* Column headings are raised like buttons, sharing their left/top edges. */
+.head {
+  position: relative;
+  padding: 0 8px;
+  vertical-align: inherit;
+  background: var(--c-material);
+  color: var(--c-material-text);
+  cursor: default;
+  user-select: none;
+}
+
+.head::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-style: solid;
+  border-width: 0 2px 2px 0;
+  border-color: var(--bevel-button-colors);
+  box-shadow: var(--bevel-button-shadow);
+}
+
+/* Lifts the heading text above its ::before bevel. */
+.head > div {
+  position: relative;
+}
+
+.body {
+  background: var(--c-canvas);
+}
+
+.row {
+  height: 34px;
+  line-height: 34px;
+  vertical-align: middle;
+  color: var(--c-canvas-text);
+  outline: none;
+}
+
+.row:hover {
+  background: var(--c-hover);
+  color: var(--c-material-text-invert);
+}
+
+.cell {
+  padding: 0 8px;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.action > * + * {
+  margin-left: 4px;
+}

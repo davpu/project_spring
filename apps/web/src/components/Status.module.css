@@ -1,0 +1,14 @@
+.led {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.led::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 1px solid #000;
+  background: var(--tone);
+}

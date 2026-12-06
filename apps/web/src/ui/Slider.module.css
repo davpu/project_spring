@@ -1,0 +1,42 @@
+.control {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: 12px;
+  touch-action: none;
+  user-select: none;
+}
+
+/* A sunken groove, like Win95's trackbar channel. */
+.track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  box-sizing: border-box;
+  border: 2px solid;
+  border-color: var(--bevel-field-colors);
+  box-shadow: var(--bevel-field-shadow);
+  background: var(--c-material);
+}
+
+/* A raised block, like a small button standing on its end. */
+.thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 28px;
+  border: 2px solid;
+  border-color: var(--bevel-button-colors);
+  box-shadow: var(--bevel-button-shadow);
+  background: var(--c-material);
+}
+
+.thumb:has(:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.thumb[data-dragging] {
+  border-color: var(--bevel-pressed-colors);
+  box-shadow: var(--bevel-pressed-shadow);
+}

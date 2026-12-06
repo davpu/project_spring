@@ -1,0 +1,46 @@
+/* Icon | prompt and fields | buttons, like the Win95 "Welcome to Windows" logon. */
+.dialog {
+  --label-width: 136px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.main {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.prompt {
+  margin: 0 0 4px;
+}
+
+.buttons {
+  display: flex;
+  flex: 0 0 104px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 479px) {
+  .buttons {
+    flex: 1 1 100%;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+/* "Forgot password?" lines up under the fields, not under their labels. */
+.fieldLink {
+  align-self: flex-start;
+}
+
+@media (min-width: 480px) {
+  .fieldLink {
+    margin-left: calc(var(--label-width) + 8px);
+  }
+}

@@ -1,0 +1,22 @@
+.groupBox {
+  position: relative;
+  margin-top: 8px;
+  padding: 16px;
+  border: 2px solid var(--c-border-lightest);
+  box-shadow:
+    -1px -1px 0 1px var(--c-border-dark),
+    inset -1px -1px 0 1px var(--c-border-dark);
+  color: var(--c-material-text);
+  font-size: 1rem;
+}
+
+.legend {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  display: flex;
+  padding: 0 8px;
+  background: var(--c-material);
+  font-size: 1rem;
+  transform: translateY(calc(-50% - 2px));
+}

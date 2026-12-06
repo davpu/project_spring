@@ -1,0 +1,73 @@
+/* Readings chart, in the Win95 palette. */
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+}
+.empty {
+  padding: 32px 16px;
+  color: #808080;
+  text-align: center;
+}
+.grid {
+  stroke: #c0c0c0;
+  stroke-width: 1;
+}
+.axis {
+  fill: #000;
+  font-size: 11px;
+}
+.band {
+  fill: #000080;
+  opacity: 0.12;
+}
+.area {
+  fill: #000080;
+  opacity: 0.08;
+}
+.line {
+  fill: none;
+  stroke: #000080;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dot {
+  fill: #fff;
+  stroke: #000080;
+  stroke-width: 1.5;
+}
+.threshold {
+  stroke: #c00000;
+  stroke-dasharray: 5 4;
+  stroke-width: 1.4;
+}
+.thresholdLabel {
+  fill: #c00000;
+  font-size: 11px;
+  font-weight: bold;
+}
+.cursor {
+  stroke: #808080;
+  stroke-dasharray: 3 3;
+}
+.point {
+  fill: #000080;
+  stroke: #fff;
+  stroke-width: 2;
+}
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-height: 24px;
+  margin-top: 6px;
+  color: #808080;
+  font-size: 14px;
+}
+.readout strong {
+  color: #000;
+}

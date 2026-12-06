@@ -1,0 +1,65 @@
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 0;
+  color: var(--c-material-text);
+  font-size: 1rem;
+  user-select: none;
+}
+
+/* A sunken white circle. */
+.radio {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin-right: 0.5rem;
+  border: 2px solid;
+  border-color: var(--bevel-field-colors);
+  border-radius: 50%;
+  box-shadow: var(--bevel-field-shadow);
+  background: var(--c-canvas);
+  outline: none;
+}
+
+.radio[data-disabled] {
+  background: var(--c-material);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-material-text);
+}
+
+.dot[data-unchecked] {
+  display: none;
+}
+
+.text {
+  display: inline-block;
+  padding: 2px;
+  line-height: 1;
+}
+
+/* Win95 put the focus ring around the label, not the circle. */
+.label:has(.radio:focus-visible) .text {
+  outline: var(--focus-outline);
+}
+
+.label:has(.radio[data-disabled]) {
+  -webkit-text-fill-color: var(--c-material-text-disabled);
+  color: var(--c-material-text-disabled);
+  text-shadow: 1px 1px var(--c-material-text-disabled-shadow);
+}
