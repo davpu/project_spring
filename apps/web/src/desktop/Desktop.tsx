@@ -9,6 +9,7 @@ import { restart } from './power';
 import { ShutdownDialog, type ShutdownChoice } from './ShutdownDialog';
 import { ShuttingDownScreen } from './ShuttingDownScreen';
 import { Taskbar } from './Taskbar';
+import { TASKBAR_HEIGHT } from './useDeskSize';
 import { usePowerState } from './usePowerState';
 import { useWindowStack } from './useWindowStack';
 import type { WindowId } from './window-search';
@@ -27,7 +28,7 @@ const Icons = styled.div`
   flex-wrap: wrap;
   align-content: flex-start;
   gap: 12px;
-  height: calc(100% - 48px);
+  height: calc(100% - ${TASKBAR_HEIGHT}px);
   padding: 8px;
 `;
 

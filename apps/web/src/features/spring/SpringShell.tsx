@@ -27,11 +27,6 @@ const Top = styled.div`
   margin-bottom: 8px;
 `;
 
-const Body = styled(TabBody)`
-  max-height: calc(100vh - 220px);
-  overflow: auto;
-`;
-
 export function SpringShell() {
   const { user, logout } = useSession();
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -62,9 +57,9 @@ export function SpringShell() {
         <Tab value="planters">Planters</Tab>
         <Tab value="gateways">Gateways</Tab>
       </Tabs>
-      <Body>
+      <TabBody>
         <Outlet />
-      </Body>
+      </TabBody>
     </div>
   );
 }
