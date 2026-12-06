@@ -1,4 +1,5 @@
 import { defaultStringifySearch } from '@tanstack/react-router';
+import { z } from 'zod';
 
 export const WINDOW_IDS = ['computer', 'spring', 'recycle'] as const;
 
@@ -16,25 +17,42 @@ export type WindowSearch = {
 const isWindowId = (value: unknown): value is WindowId =>
   WINDOW_IDS.includes(value as WindowId);
 
-/** Unknown ids and duplicates are dropped; an empty list is no list. */
-function parseIds(value: unknown): WindowId[] | undefined {
-  const raw =
-    typeof value === 'string'
-      ? value.split(',')
-      : Array.isArray(value)
-        ? value
-        : [];
-  const ids = [...new Set(raw.filter(isWindowId))];
-  return ids.length > 0 ? ids : undefined;
-}
+/**
+ * A list of window ids, written `a,b` in the URL. Unknown ids and duplicates
+ * are dropped one by one rather than failing the list, and an empty list is
+ * no list.
+ */
+const WindowIdsSchema = z
+  .preprocess(
+    (value) =>
+      typeof value === 'string'
+        ? value.split(',')
+        : Array.isArray(value)
+          ? value
+          : [],
+    z.array(z.unknown()),
+  )
+  .transform((raw) => [...new Set(raw.filter(isWindowId))])
+  .transform((ids) => (ids.length > 0 ? ids : undefined));
 
-/** `validateSearch` of the root route: never throws, a bad URL just loses windows. */
+/** Only an open window can be minimised. */
+const WindowSearchSchema = z
+  .object({ open: WindowIdsSchema, min: WindowIdsSchema })
+  .transform(({ open, min }): WindowSearch => {
+    const minimised = min?.filter((id) => open?.includes(id));
+    return { open, min: minimised?.length ? minimised : undefined };
+  });
+
+/**
+ * `validateSearch` of the root route: never throws, a bad URL just loses
+ * windows. A function rather than the schema itself, so links and navigate()
+ * keep typing `open` and `min` as window ids instead of the schema's
+ * `unknown` input.
+ */
 export function validateWindowSearch(
   search: Record<string, unknown>,
 ): WindowSearch {
-  const open = parseIds(search.open);
-  const min = parseIds(search.min)?.filter((id) => open?.includes(id));
-  return { open, min: min?.length ? min : undefined };
+  return WindowSearchSchema.parse(search);
 }
 
 /**
