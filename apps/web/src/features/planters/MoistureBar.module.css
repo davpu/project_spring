@@ -1,0 +1,12 @@
+.bar {
+  position: relative;
+}
+
+/* The red tick at the "needs water" limit. */
+.limit {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: #c00000;
+}

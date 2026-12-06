@@ -1,11 +1,8 @@
-import styled from 'styled-components';
+import type { ComponentProps } from 'react';
+import { cx } from '../ui/cx';
+import styles from './TextLink.module.css';
 
 /** A button that looks like a Win95 hyperlink, for navigating inside the app. */
-export const TextLink = styled.button`
-  padding: 0;
-  border: none;
-  background: none;
-  color: ${({ theme }) => theme.anchor};
-  font: inherit;
-  text-decoration: underline;
-`;
+export function TextLink({ className, ...props }: ComponentProps<'button'>) {
+  return <button className={cx(styles.link, className)} {...props} />;
+}

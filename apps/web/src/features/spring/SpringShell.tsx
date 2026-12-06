@@ -1,9 +1,9 @@
 import { Outlet, useLocation, useNavigate } from '@tanstack/react-router';
 import { Button } from '../../ui/Button';
 import { Tabs } from '../../ui/Tabs';
-import styled from 'styled-components';
 import { Muted } from '../../components/layout';
 import { useSession } from '../../app/session/useSession';
+import styles from './SpringShell.module.css';
 
 type TabId = 'dashboard' | 'planters' | 'gateways';
 
@@ -20,14 +20,6 @@ function tabOf(pathname: string): TabId {
   return 'dashboard';
 }
 
-const Top = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-`;
-
 export function SpringShell() {
   const { user, logout } = useSession();
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -35,7 +27,7 @@ export function SpringShell() {
 
   return (
     <div>
-      <Top>
+      <div className={styles.top}>
         <Muted>
           Logged on as <b>{user?.email}</b>
         </Muted>
@@ -49,7 +41,7 @@ export function SpringShell() {
         >
           Log out
         </Button>
-      </Top>
+      </div>
       <Tabs
         value={tabOf(pathname)}
         onValueChange={(tab) => void navigate({ to: TAB_PATHS[tab] })}

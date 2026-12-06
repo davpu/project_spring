@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import styled from 'styled-components';
 import { useSession } from '../app/session/useSession';
 import { BootScreen } from './BootScreen';
+import styles from './Desktop.module.css';
 import { DesktopIcon } from './DesktopIcon';
 import { DesktopWindow } from './DesktopWindow';
 import { PoweredOffScreen } from './PoweredOffScreen';
@@ -14,23 +14,6 @@ import { usePowerState } from './usePowerState';
 import { useWindowStack } from './useWindowStack';
 import type { WindowId } from './window-search';
 import { WINDOWS } from './windows';
-
-const Screen = styled.div`
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  background: ${({ theme }) => theme.desktopBackground};
-`;
-
-const Icons = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 12px;
-  height: calc(100% - ${TASKBAR_HEIGHT}px);
-  padding: 8px;
-`;
 
 export function Desktop() {
   const [selected, setSelected] = useState<WindowId | null>(null);
@@ -61,8 +44,11 @@ export function Desktop() {
   const openWindows = WINDOWS.filter((w) => stack.includes(w.id));
 
   return (
-    <Screen onClick={() => setSelected(null)}>
-      <Icons>
+    <div className={styles.screen} onClick={() => setSelected(null)}>
+      <div
+        className={styles.icons}
+        style={{ height: `calc(100% - ${TASKBAR_HEIGHT}px)` }}
+      >
         {WINDOWS.map((w) => (
           <DesktopIcon
             key={w.id}
@@ -73,7 +59,7 @@ export function Desktop() {
             onOpen={() => focus(w.id)}
           />
         ))}
-      </Icons>
+      </div>
       {openWindows.map((w, i) => (
         <DesktopWindow
           key={w.id}
@@ -102,6 +88,6 @@ export function Desktop() {
           onCancel={() => setShutdownDialog(false)}
         />
       )}
-    </Screen>
+    </div>
   );
 }

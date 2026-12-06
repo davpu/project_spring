@@ -1,18 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import { TextInput, type TextInputProps } from '../ui/TextInput';
-import styled from 'styled-components';
+import { cx } from '../ui/cx';
 import { FieldRow } from './FieldRow';
-
-const Controls = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-`;
-
-const Message = styled.div<{ $error?: boolean }>`
-  font-size: 14px;
-  color: ${({ $error, theme }) => ($error ? '#c00' : theme.materialTextDisabled)};
-`;
+import styles from './TextField.module.css';
 
 export type TextFieldProps = {
   label: string;
@@ -40,7 +30,7 @@ export function TextField({
 
   return (
     <FieldRow label={label} id={inputId}>
-      <Controls>
+      <div className={styles.controls}>
         <TextInput
           {...inputProps}
           id={inputId}
@@ -49,12 +39,16 @@ export function TextField({
           aria-describedby={describedBy}
         />
         {adornment}
-      </Controls>
-      {hint && <Message id={hintId}>{hint}</Message>}
+      </div>
+      {hint && (
+        <div id={hintId} className={styles.message}>
+          {hint}
+        </div>
+      )}
       {error && (
-        <Message id={errorId} $error>
+        <div id={errorId} className={cx(styles.message, styles.error)}>
           {error}
-        </Message>
+        </div>
       )}
     </FieldRow>
   );

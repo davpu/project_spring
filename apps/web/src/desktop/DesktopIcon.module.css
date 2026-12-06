@@ -1,0 +1,26 @@
+.icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 76px;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: #fff;
+}
+
+.icon:focus {
+  outline: none;
+}
+
+.label {
+  padding: 0 2px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.selected {
+  background: var(--c-hover);
+  outline: 1px dotted #ff0;
+}

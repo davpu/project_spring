@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import * as old from 'react95';
 import { Button } from '../ui/Button';
 import { Frame } from '../ui/Frame';
 import { GroupBox } from '../ui/GroupBox';
@@ -13,21 +12,12 @@ import { ProgressBar } from '../ui/ProgressBar';
 import { Separator } from '../ui/Separator';
 import { TextInput } from '../ui/TextInput';
 
-/** One example, rendered with react95 on the left and ui/ on the right. */
-function Compare({
-  name,
-  before,
-  after,
-}: {
-  name: string;
-  before: ReactNode;
-  after: ReactNode;
-}) {
+/** One component, named on the left. */
+function Example({ name, demo }: { name: string; demo: ReactNode }) {
   return (
     <section style={{ display: 'contents' }}>
       <h2 style={{ fontWeight: 'bold', alignSelf: 'center' }}>{name}</h2>
-      <div>{before}</div>
-      <div>{after}</div>
+      <div>{demo}</div>
     </section>
   );
 }
@@ -89,8 +79,8 @@ function NewInteractive() {
 }
 
 /**
- * Dev-only page comparing the new Win95 components with the react95 ones
- * they replace, while both exist. Open /gallery.html on the dev server.
+ * Dev-only page showing every Win95 component in ui/, for checking how they
+ * look after a change. Open /gallery.html on the dev server.
  */
 export function Gallery() {
   const fresh = NewInteractive();
@@ -98,7 +88,7 @@ export function Gallery() {
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: '140px 1fr 1fr',
+        gridTemplateColumns: '140px 1fr',
         gap: '16px 24px',
         padding: 16,
         background: 'var(--c-material)',
@@ -106,24 +96,9 @@ export function Gallery() {
         boxSizing: 'border-box',
       }}
     >
-      <span />
-      <b>react95</b>
-      <b>ui/</b>
-      <Compare
+      <Example
         name="Button"
-        before={
-          <div style={row}>
-            <old.Button>Cancel</old.Button>
-            <old.Button primary>OK</old.Button>
-            <old.Button size="sm">Small</old.Button>
-            <old.Button size="sm" square>
-              ×
-            </old.Button>
-            <old.Button active>Active</old.Button>
-            <old.Button disabled>Disabled</old.Button>
-          </div>
-        }
-        after={
+        demo={
           <div style={row}>
             <Button>Cancel</Button>
             <Button primary>OK</Button>
@@ -136,20 +111,9 @@ export function Gallery() {
           </div>
         }
       />
-      <Compare
+      <Example
         name="Frame"
-        before={
-          <div style={row}>
-            <old.Frame style={{ padding: 8 }}>window</old.Frame>
-            <old.Frame variant="well" style={{ padding: 8 }}>
-              well
-            </old.Frame>
-            <old.Frame variant="field" style={{ padding: 8 }}>
-              field
-            </old.Frame>
-          </div>
-        }
-        after={
+        demo={
           <div style={row}>
             <Frame style={{ padding: 8 }}>window</Frame>
             <Frame variant="well" style={{ padding: 8 }}>
@@ -161,113 +125,30 @@ export function Gallery() {
           </div>
         }
       />
-      <Compare
+      <Example
         name="GroupBox"
-        before={<old.GroupBox label="Readings">Content</old.GroupBox>}
-        after={<GroupBox label="Readings">Content</GroupBox>}
+        demo={<GroupBox label="Readings">Content</GroupBox>}
       />
-      <Compare
+      <Example
         name="TextInput"
-        before={
-          <div style={row}>
-            <old.TextInput defaultValue="gardener@example.com" />
-            <old.TextInput defaultValue="Disabled" disabled />
-          </div>
-        }
-        after={
+        demo={
           <div style={row}>
             <TextInput defaultValue="gardener@example.com" />
             <TextInput defaultValue="Disabled" disabled />
           </div>
         }
       />
-      <Compare
-        name="ProgressBar"
-        before={<old.ProgressBar value={42} />}
-        after={<ProgressBar value={42} />}
-      />
-      <Compare
-        name="Separator"
-        before={<old.Separator />}
-        after={<Separator />}
-      />
-      <Compare
-        name="Radio"
-        before={
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <old.Radio
-              label="Shut down the app?"
-              checked
-              onChange={() => undefined}
-            />
-            <old.Radio
-              label="Restart the app?"
-              checked={false}
-              onChange={() => undefined}
-            />
-            <old.Radio label="Disabled" disabled checked={false} />
-          </div>
-        }
-        after={fresh.radio}
-      />
-      <Compare
-        name="Select"
-        before={
-          <old.SelectNative
-            options={OPTIONS}
-            value="perennial"
-            width={200}
-            onChange={() => undefined}
-          />
-        }
-        after={fresh.select}
-      />
-      <Compare
-        name="Slider"
-        before={
-          <input
-            type="range"
-            defaultValue={30}
-            style={{ width: '100%', accentColor: '#000080' }}
-            aria-label="Limit"
-          />
-        }
-        after={fresh.slider}
-      />
-      <Compare
-        name="Tabs"
-        before={
-          <>
-            <old.Tabs value="two">
-              <old.Tab value="one">Dashboard</old.Tab>
-              <old.Tab value="two">Planters</old.Tab>
-              <old.Tab value="three">Gateways</old.Tab>
-            </old.Tabs>
-            <old.TabBody>Panel content</old.TabBody>
-          </>
-        }
-        after={fresh.tabs}
-      />
-      <Compare
+      <Example name="ProgressBar" demo={<ProgressBar value={42} />} />
+      <Example name="Separator" demo={<Separator />} />
+      <Example name="Radio" demo={fresh.radio} />
+      <Example name="Select" demo={fresh.select} />
+      <Example name="Slider" demo={fresh.slider} />
+      <Example name="Tabs" demo={fresh.tabs} />
+      <Example
         name="Menu"
-        before={
-          <div style={{ height: 200 }}>
-            <old.Button>Start</old.Button>
-            <old.MenuList style={{ position: 'absolute', minWidth: 200 }}>
-              <old.MenuListItem>Programs</old.MenuListItem>
-              <old.MenuListItem>Settings</old.MenuListItem>
-              <old.Separator />
-              <old.MenuListItem>Shut Down...</old.MenuListItem>
-            </old.MenuList>
-          </div>
-        }
-        after={<div style={{ height: 200 }}>{fresh.menu}</div>}
+        demo={<div style={{ height: 200 }}>{fresh.menu}</div>}
       />
-      <Compare
-        name="Hourglass"
-        before={<old.Hourglass size={32} />}
-        after={<Hourglass size={32} />}
-      />
+      <Example name="Hourglass" demo={<Hourglass size={32} />} />
     </div>
   );
 }

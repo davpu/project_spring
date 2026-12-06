@@ -1,17 +1,5 @@
 import { ProgressBar } from '../../ui/ProgressBar';
-import styled from 'styled-components';
-
-const BarWrap = styled.div`
-  position: relative;
-`;
-
-const Limit = styled.span`
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: #c00000;
-`;
+import styles from './MoistureBar.module.css';
 
 /** Soil moisture as a progress bar, with a red tick at the "needs water" limit. */
 export function MoistureBar({
@@ -23,7 +11,8 @@ export function MoistureBar({
 }) {
   const clamped = Math.min(100, Math.max(0, value ?? 0));
   return (
-    <BarWrap
+    <div
+      className={styles.bar}
       role="meter"
       aria-label="Soil moisture"
       aria-valuemin={0}
@@ -32,10 +21,11 @@ export function MoistureBar({
       aria-valuetext={value === undefined ? 'no data' : `${clamped}%`}
     >
       <ProgressBar value={clamped} hideValue={value === undefined} />
-      <Limit
+      <span
+        className={styles.limit}
         style={{ left: `${threshold}%` }}
         title={`Needs water below ${threshold}%`}
       />
-    </BarWrap>
+    </div>
   );
 }

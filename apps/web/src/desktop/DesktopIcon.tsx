@@ -1,30 +1,6 @@
 import type { ReactNode } from 'react';
-import styled from 'styled-components';
-
-const IconButton = styled.button`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 76px;
-  padding: 4px 2px;
-  border: none;
-  background: none;
-  color: #fff;
-
-  &:focus {
-    outline: none;
-  }
-`;
-
-const Label = styled.span<{ $selected: boolean }>`
-  padding: 0 2px;
-  text-align: center;
-  line-height: 1.2;
-  background: ${({ $selected, theme }) =>
-    $selected ? theme.hoverBackground : 'transparent'};
-  outline: ${({ $selected }) => ($selected ? '1px dotted #ff0' : 'none')};
-`;
+import { cx } from '../ui/cx';
+import styles from './DesktopIcon.module.css';
 
 type DesktopIconProps = {
   icon: ReactNode;
@@ -42,8 +18,9 @@ export function DesktopIcon({
   onOpen,
 }: DesktopIconProps) {
   return (
-    <IconButton
+    <button
       type="button"
+      className={styles.icon}
       onClick={(e) => {
         e.stopPropagation();
         onSelect();
@@ -54,7 +31,9 @@ export function DesktopIcon({
       }}
     >
       {icon}
-      <Label $selected={selected}>{label}</Label>
-    </IconButton>
+      <span className={cx(styles.label, selected && styles.selected)}>
+        {label}
+      </span>
+    </button>
   );
 }

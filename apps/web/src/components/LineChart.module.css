@@ -1,6 +1,4 @@
-/* Global styles. Everything else is react95 and styled-components. */
-
-/* Readings chart (components/line-chart.tsx), in the Win95 palette. */
+/* Readings chart, in the Win95 palette. */
 .chart svg {
   display: block;
   width: 100%;
@@ -9,59 +7,59 @@
   border: 2px solid;
   border-color: #808080 #fff #fff #808080;
 }
-.chart--empty {
+.empty {
   padding: 32px 16px;
   color: #808080;
   text-align: center;
 }
-.chart__grid {
+.grid {
   stroke: #c0c0c0;
   stroke-width: 1;
 }
-.chart__axis {
+.axis {
   fill: #000;
   font-size: 11px;
 }
-.chart__band {
+.band {
   fill: #000080;
   opacity: 0.12;
 }
-.chart__area {
+.area {
   fill: #000080;
   opacity: 0.08;
 }
-.chart__line {
+.line {
   fill: none;
   stroke: #000080;
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.chart__dot {
+.dot {
   fill: #fff;
   stroke: #000080;
   stroke-width: 1.5;
 }
-.chart__threshold {
+.threshold {
   stroke: #c00000;
   stroke-dasharray: 5 4;
   stroke-width: 1.4;
 }
-.chart__threshold-label {
+.thresholdLabel {
   fill: #c00000;
   font-size: 11px;
   font-weight: bold;
 }
-.chart__cursor {
+.cursor {
   stroke: #808080;
   stroke-dasharray: 3 3;
 }
-.chart__point {
+.point {
   fill: #000080;
   stroke: #fff;
   stroke-width: 2;
 }
-.chart__readout {
+.readout {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
@@ -70,6 +68,6 @@
   color: #808080;
   font-size: 14px;
 }
-.chart__readout strong {
+.readout strong {
   color: #000;
 }

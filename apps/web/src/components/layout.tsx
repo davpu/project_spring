@@ -1,33 +1,27 @@
-import styled from 'styled-components';
+import type { ComponentProps } from 'react';
+import { cx } from '../ui/cx';
+import styles from './layout.module.css';
 
 /** Small layout primitives shared by the Spring views. */
 
-export const Muted = styled.span`
-  color: ${({ theme }) => theme.materialTextDisabled};
-`;
+export function Muted({ className, ...props }: ComponentProps<'span'>) {
+  return <span className={cx(styles.muted, className)} {...props} />;
+}
 
-export const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-`;
+export function Row({ className, ...props }: ComponentProps<'div'>) {
+  return <div className={cx(styles.row, className)} {...props} />;
+}
 
-export const Actions = styled(Row)`
-  justify-content: flex-end;
-  margin-top: 16px;
-`;
+export function Actions({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div className={cx(styles.row, styles.actions, className)} {...props} />
+  );
+}
 
-export const Stack = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-`;
+export function Stack({ className, ...props }: ComponentProps<'div'>) {
+  return <div className={cx(styles.stack, className)} {...props} />;
+}
 
-export const Centered = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 24px;
-`;
+export function Centered({ className, ...props }: ComponentProps<'div'>) {
+  return <div className={cx(styles.centered, className)} {...props} />;
+}

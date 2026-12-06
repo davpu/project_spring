@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import styled from 'styled-components';
+import type { CSSProperties, ReactNode } from 'react';
+import styles from './Status.module.css';
 
 export type Tone = 'ok' | 'warn' | 'danger' | 'neutral';
 
@@ -10,21 +10,6 @@ export const TONE_COLOR: Record<Tone, string> = {
   neutral: '#808080',
 };
 
-const Led = styled.span<{ $tone: Tone }>`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-
-  &::before {
-    content: '';
-    width: 10px;
-    height: 10px;
-    border: 1px solid #000;
-    background: ${({ $tone }) => TONE_COLOR[$tone]};
-  }
-`;
-
 /** Win95 had no badges: a small coloured square and a label will do. */
 export function Status({
   tone,
@@ -33,5 +18,12 @@ export function Status({
   tone: Tone;
   children: ReactNode;
 }) {
-  return <Led $tone={tone}>{children}</Led>;
+  return (
+    <span
+      className={styles.led}
+      style={{ '--tone': TONE_COLOR[tone] } as CSSProperties}
+    >
+      {children}
+    </span>
+  );
 }

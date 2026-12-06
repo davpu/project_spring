@@ -1,36 +1,28 @@
-import type { ReactNode } from 'react';
-import {
-  Table,
-  TableBody,
-  TableDataCell,
-  TableHead,
-  TableHeadCell,
-  TableRow,
-} from 'react95';
-import styled from 'styled-components';
+import type { ComponentProps, ReactNode } from 'react';
+import { cx } from '../ui/cx';
+import styles from './DataTable.module.css';
 
 /** The Win95 table with a couple of column helpers shared by the lists. */
 
-const Scroll = styled.div`
-  overflow-x: auto;
-`;
+export function Cell({ className, ...props }: ComponentProps<'td'>) {
+  return <td className={cx(styles.cell, className)} {...props} />;
+}
 
-export const Num = styled(TableDataCell)`
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-`;
+/** A right-aligned number, digits lined up. */
+export function Num({ className, ...props }: ComponentProps<'td'>) {
+  return <td className={cx(styles.cell, styles.num, className)} {...props} />;
+}
 
-export const Cell = TableDataCell;
+/** Buttons at the end of a row. */
+export function ActionCell({ className, ...props }: ComponentProps<'td'>) {
+  return (
+    <td className={cx(styles.cell, styles.action, className)} {...props} />
+  );
+}
 
-export const ActionCell = styled(TableDataCell)`
-  text-align: right;
-  white-space: nowrap;
-
-  & > * + * {
-    margin-left: 4px;
-  }
-`;
+export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
+  return <tr className={cx(styles.row, className)} {...props} />;
+}
 
 export function DataTable({
   columns,
@@ -40,28 +32,31 @@ export function DataTable({
   children: ReactNode;
 }) {
   return (
-    <Scroll>
-      <Table>
-        <TableHead>
-          <TableRow>
-            {columns.map((column, i) => (
-              <TableHeadCell
-                key={i}
-                style={column.numeric ? { textAlign: 'right' } : undefined}
-              >
-                {column.hidden ? (
-                  <span className="visually-hidden">{column.label}</span>
-                ) : (
-                  column.label
-                )}
-              </TableHeadCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>{children}</TableBody>
-      </Table>
-    </Scroll>
+    <div className={styles.scroll}>
+      <div className={styles.frame}>
+        <table className={styles.table}>
+          <thead>
+            <tr className={styles.row}>
+              {columns.map((column, i) => (
+                <th
+                  key={i}
+                  className={styles.head}
+                  style={column.numeric ? { textAlign: 'right' } : undefined}
+                >
+                  <div>
+                    {column.hidden ? (
+                      <span className="visually-hidden">{column.label}</span>
+                    ) : (
+                      column.label
+                    )}
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className={styles.body}>{children}</tbody>
+        </table>
+      </div>
+    </div>
   );
 }
-
-export { TableRow };

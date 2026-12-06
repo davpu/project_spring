@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Frame } from '../ui/Frame';
 import { Timedate } from '@react95/icons/Timedate';
-import styled from 'styled-components';
-
-const Tray = styled(Frame)`
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 100%;
-  padding: 0 8px;
-`;
+import styles from './Taskbar.module.css';
 
 const formatTime = (date: Date) =>
   date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -23,11 +15,11 @@ export function Clock() {
   }, []);
 
   return (
-    <Tray variant="well">
+    <Frame variant="well" className={styles.tray}>
       <Timedate variant="16x16_4" aria-hidden />
       <time dateTime={now.toISOString()} title={now.toLocaleDateString()}>
         {formatTime(now)}
       </time>
-    </Tray>
+    </Frame>
   );
 }

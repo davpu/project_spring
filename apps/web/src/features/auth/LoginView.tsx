@@ -1,6 +1,5 @@
 import { LoginRequestSchema } from '@org/shared';
 import { Button } from '../../ui/Button';
-import styled from 'styled-components';
 import { FormError } from '../../components/FormError';
 import { PasswordField } from '../../components/PasswordField';
 import { TextField } from '../../components/TextField';
@@ -9,15 +8,8 @@ import { useForm } from '../../lib/useForm';
 import { auth } from '../../api/endpoints';
 import { useDesktopWindow } from '../../desktop/useDesktopWindow';
 import { LogonDialog } from './LogonDialog';
+import styles from './LogonDialog.module.css';
 import type { ViewProps } from './types';
-
-const LinkButton = styled(TextLink)`
-  align-self: flex-start;
-
-  @media (min-width: 480px) {
-    margin-left: calc(var(--label-width) + 8px);
-  }
-`;
 
 export function LoginView({ onNavigate, onAuthenticated }: ViewProps) {
   const desktopWindow = useDesktopWindow();
@@ -52,9 +44,13 @@ export function LoginView({ onNavigate, onAuthenticated }: ViewProps) {
         autoComplete="current-password"
         {...form.field('password')}
       />
-      <LinkButton type="button" onClick={() => onNavigate('forgot')}>
+      <TextLink
+        type="button"
+        className={styles.fieldLink}
+        onClick={() => onNavigate('forgot')}
+      >
         Forgot password?
-      </LinkButton>
+      </TextLink>
       <FormError>{form.formError}</FormError>
     </LogonDialog>
   );

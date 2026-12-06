@@ -8,6 +8,8 @@ import {
   formatValue,
 } from '../lib/format';
 import { axisBounds } from '../lib/chart-scale';
+import { cx } from '../ui/cx';
+import styles from './LineChart.module.css';
 
 const W = 800;
 const H = 260;
@@ -27,7 +29,9 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
 
   if (points.length === 0) {
     return (
-      <div className="chart chart--empty">No readings in this period yet.</div>
+      <div className={cx(styles.chart, styles.empty)}>
+        No readings in this period yet.
+      </div>
     );
   }
 
@@ -81,7 +85,7 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
   const hovered = hover === null ? null : points[hover];
 
   return (
-    <div className="chart">
+    <div className={styles.chart}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
@@ -92,14 +96,14 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
         {yTicks.map((v) => (
           <g key={v}>
             <line
-              className="chart__grid"
+              className={styles.grid}
               x1={PAD.left}
               x2={W - PAD.right}
               y1={y(v)}
               y2={y(v)}
             />
             <text
-              className="chart__axis"
+              className={styles.axis}
               x={PAD.left - 8}
               y={y(v)}
               textAnchor="end"
@@ -112,7 +116,7 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
         {xTicks.map((t, i) => (
           <text
             key={i}
-            className="chart__axis"
+            className={styles.axis}
             x={x(t)}
             y={H - 8}
             textAnchor={
@@ -122,19 +126,19 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
             {xLabel(t)}
           </text>
         ))}
-        {band && <path className="chart__band" d={band} />}
-        <path className="chart__area" d={area} />
+        {band && <path className={styles.band} d={band} />}
+        <path className={styles.area} d={area} />
         {threshold !== undefined && (
           <g>
             <line
-              className="chart__threshold"
+              className={styles.threshold}
               x1={PAD.left}
               x2={W - PAD.right}
               y1={y(threshold)}
               y2={y(threshold)}
             />
             <text
-              className="chart__threshold-label"
+              className={styles.thresholdLabel}
               x={W - PAD.right - 4}
               y={y(threshold) - 6}
               textAnchor="end"
@@ -143,12 +147,12 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
             </text>
           </g>
         )}
-        <path className="chart__line" d={line} />
+        <path className={styles.line} d={line} />
         {points.length <= 60 &&
           points.map((p, i) => (
             <circle
               key={p.time}
-              className="chart__dot"
+              className={styles.dot}
               cx={x(times[i])}
               cy={y(p.avg)}
               r={2.5}
@@ -157,14 +161,14 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
         {hovered && hover !== null && (
           <g>
             <line
-              className="chart__cursor"
+              className={styles.cursor}
               x1={x(times[hover])}
               x2={x(times[hover])}
               y1={PAD.top}
               y2={H - PAD.bottom}
             />
             <circle
-              className="chart__point"
+              className={styles.point}
               cx={x(times[hover])}
               cy={y(hovered.avg)}
               r={5}
@@ -172,7 +176,7 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
           </g>
         )}
       </svg>
-      <div className="chart__readout" aria-live="polite">
+      <div className={styles.readout} aria-live="polite">
         {hovered ? (
           <>
             <strong>{formatValue(metric, hovered.avg)}</strong>
