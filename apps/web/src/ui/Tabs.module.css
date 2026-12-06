@@ -1,0 +1,75 @@
+.list {
+  position: relative;
+  left: 8px;
+  display: flex;
+  width: calc(100% - 8px);
+  text-align: left;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0 0 -2px;
+  padding: 0 8px;
+  border: 2px solid;
+  border-bottom: none;
+  border-color: var(--bevel-button-colors);
+  border-radius: 5px 5px 0 0;
+  box-shadow: var(--bevel-button-shadow);
+  background: var(--c-material);
+  color: var(--c-material-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 36px;
+  user-select: none;
+}
+
+/* Covers the panel's top edge under the tab, joining the two. */
+.tab::before {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 2px;
+  width: calc(100% - 4px);
+  height: 6px;
+  background: var(--c-material);
+}
+
+.tab:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  outline: var(--focus-outline);
+  outline-offset: -6px;
+}
+
+/* The selected tab is taller and wider, and overlaps its neighbours. */
+.tab[data-active] {
+  z-index: 1;
+  top: -4px;
+  height: 40px;
+  margin-bottom: -6px;
+  margin-left: -8px;
+  padding: 0 16px;
+}
+
+.tab[data-active]:not(:last-child) {
+  margin-right: -8px;
+}
+
+.panel {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 2px solid;
+  border-color: var(--bevel-button-colors);
+  box-shadow: var(--bevel-button-shadow);
+  background: var(--c-material);
+  color: var(--c-material-text);
+  font-size: 1rem;
+}

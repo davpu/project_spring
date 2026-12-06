@@ -2,6 +2,7 @@ import { Button } from '../../ui/Button';
 import { GroupBox } from '../../ui/GroupBox';
 import { TextInput } from '../../ui/TextInput';
 import { Muted, Row, Stack } from '../../components/layout';
+import { Slider } from '../../ui/Slider';
 import { DEFAULT_THRESHOLD } from '../../lib/moisture';
 
 export function ThresholdBox({
@@ -19,16 +20,13 @@ export function ThresholdBox({
           level. The limit is saved in this browser.
         </Muted>
         <Row>
-          {/* react95's Slider relies on findDOMNode, gone in React 19. */}
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={value}
-            aria-label="Moisture limit slider"
-            style={{ flex: '1 1 160px', accentColor: '#000080' }}
-            onChange={(event) => onChange(Number(event.target.value))}
-          />
+          <div style={{ flex: '1 1 160px' }}>
+            <Slider
+              value={value}
+              onValueChange={onChange}
+              aria-label="Moisture limit slider"
+            />
+          </div>
           <TextInput
             type="number"
             min={0}

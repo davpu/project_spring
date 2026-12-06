@@ -1,9 +1,14 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import * as old from 'react95';
 import { Button } from '../ui/Button';
 import { Frame } from '../ui/Frame';
 import { GroupBox } from '../ui/GroupBox';
 import { Hourglass } from '../ui/Hourglass';
+import { Menu } from '../ui/Menu';
+import { Radio, RadioGroup } from '../ui/Radio';
+import { Select } from '../ui/Select';
+import { Slider } from '../ui/Slider';
+import { Tabs } from '../ui/Tabs';
 import { ProgressBar } from '../ui/ProgressBar';
 import { Separator } from '../ui/Separator';
 import { TextInput } from '../ui/TextInput';
@@ -29,11 +34,66 @@ function Compare({
 
 const row = { display: 'flex', gap: 8, alignItems: 'center' } as const;
 
+const OPTIONS = [
+  { value: 'annual', label: 'Annual' },
+  { value: 'perennial', label: 'Perennial' },
+];
+
+function NewInteractive() {
+  const [radio, setRadio] = useState('a');
+  const [slider, setSlider] = useState(30);
+  const [tab, setTab] = useState<'one' | 'two' | 'three'>('two');
+  return {
+    radio: (
+      <RadioGroup value={radio} onValueChange={(v) => setRadio(v as string)}>
+        <Radio value="a" label="Shut down the app?" />
+        <Radio value="b" label="Restart the app?" />
+        <Radio value="c" label="Disabled" disabled />
+      </RadioGroup>
+    ),
+    select: (
+      <Select
+        options={OPTIONS}
+        defaultValue="perennial"
+        style={{ width: 200 }}
+      />
+    ),
+    slider: (
+      <Slider value={slider} onValueChange={setSlider} aria-label="Limit" />
+    ),
+    tabs: (
+      <Tabs
+        value={tab}
+        onValueChange={setTab}
+        tabs={[
+          { value: 'one', label: 'Dashboard' },
+          { value: 'two', label: 'Planters' },
+          { value: 'three', label: 'Gateways' },
+        ]}
+      >
+        Panel content
+      </Tabs>
+    ),
+    menu: (
+      <Menu.Root defaultOpen modal={false}>
+        <Menu.Trigger render={<Button />}>Start</Menu.Trigger>
+        <Menu.Popup side="bottom">
+          <Menu.Item>Programs</Menu.Item>
+          <Menu.Item>Settings</Menu.Item>
+          <Menu.Separator />
+          <Menu.Item>Shut Down...</Menu.Item>
+        </Menu.Popup>
+      </Menu.Root>
+    ),
+  };
+}
+
 /**
  * Dev-only page comparing the new Win95 components with the react95 ones
  * they replace, while both exist. Open /gallery.html on the dev server.
  */
 export function Gallery() {
+  const fresh = NewInteractive();
   return (
     <div
       style={{
@@ -130,6 +190,78 @@ export function Gallery() {
         name="Separator"
         before={<old.Separator />}
         after={<Separator />}
+      />
+      <Compare
+        name="Radio"
+        before={
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <old.Radio
+              label="Shut down the app?"
+              checked
+              onChange={() => undefined}
+            />
+            <old.Radio
+              label="Restart the app?"
+              checked={false}
+              onChange={() => undefined}
+            />
+            <old.Radio label="Disabled" disabled checked={false} />
+          </div>
+        }
+        after={fresh.radio}
+      />
+      <Compare
+        name="Select"
+        before={
+          <old.SelectNative
+            options={OPTIONS}
+            value="perennial"
+            width={200}
+            onChange={() => undefined}
+          />
+        }
+        after={fresh.select}
+      />
+      <Compare
+        name="Slider"
+        before={
+          <input
+            type="range"
+            defaultValue={30}
+            style={{ width: '100%', accentColor: '#000080' }}
+            aria-label="Limit"
+          />
+        }
+        after={fresh.slider}
+      />
+      <Compare
+        name="Tabs"
+        before={
+          <>
+            <old.Tabs value="two">
+              <old.Tab value="one">Dashboard</old.Tab>
+              <old.Tab value="two">Planters</old.Tab>
+              <old.Tab value="three">Gateways</old.Tab>
+            </old.Tabs>
+            <old.TabBody>Panel content</old.TabBody>
+          </>
+        }
+        after={fresh.tabs}
+      />
+      <Compare
+        name="Menu"
+        before={
+          <div style={{ height: 200 }}>
+            <old.Button>Start</old.Button>
+            <old.MenuList style={{ position: 'absolute', minWidth: 200 }}>
+              <old.MenuListItem>Programs</old.MenuListItem>
+              <old.MenuListItem>Settings</old.MenuListItem>
+              <old.Separator />
+              <old.MenuListItem>Shut Down...</old.MenuListItem>
+            </old.MenuList>
+          </div>
+        }
+        after={<div style={{ height: 200 }}>{fresh.menu}</div>}
       />
       <Compare
         name="Hourglass"

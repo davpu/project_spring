@@ -1,6 +1,6 @@
 import { Outlet, useLocation, useNavigate } from '@tanstack/react-router';
-import { Tab, TabBody, Tabs } from 'react95';
 import { Button } from '../../ui/Button';
+import { Tabs } from '../../ui/Tabs';
 import styled from 'styled-components';
 import { Muted } from '../../components/layout';
 import { useSession } from '../../app/session/useSession';
@@ -52,15 +52,15 @@ export function SpringShell() {
       </Top>
       <Tabs
         value={tabOf(pathname)}
-        onChange={(tab: TabId) => void navigate({ to: TAB_PATHS[tab] })}
+        onValueChange={(tab) => void navigate({ to: TAB_PATHS[tab] })}
+        tabs={[
+          { value: 'dashboard', label: 'Dashboard' },
+          { value: 'planters', label: 'Planters' },
+          { value: 'gateways', label: 'Gateways' },
+        ]}
       >
-        <Tab value="dashboard">Dashboard</Tab>
-        <Tab value="planters">Planters</Tab>
-        <Tab value="gateways">Gateways</Tab>
-      </Tabs>
-      <TabBody>
         <Outlet />
-      </TabBody>
+      </Tabs>
     </div>
   );
 }

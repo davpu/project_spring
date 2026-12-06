@@ -669,6 +669,14 @@ describe('signed in', () => {
     expect(localStorage.getItem('spring:threshold:p1')).toBe('15');
     expect(screen.getByText('Healthy')).toBeTruthy();
     expect(screen.queryByText('Needs water')).toBeNull();
+
+    // The slider moves the same limit, from the keyboard too.
+    const slider = screen.getByRole('slider', {
+      name: 'Moisture limit slider',
+    });
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    expect(localStorage.getItem('spring:threshold:p1')).toBe('16');
+    expect((input as HTMLInputElement).value).toBe('16');
   });
 
   /** A pairing API whose code status the test flips while polling. */

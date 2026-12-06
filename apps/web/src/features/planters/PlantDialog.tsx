@@ -1,10 +1,10 @@
 import { useId } from 'react';
 import { PLANT_LIFECYCLES, type PlantDto } from '@org/shared';
-import { SelectNative } from 'react95';
 import { z } from 'zod';
 import { FieldRow } from '../../components/FieldRow';
 import { FormDialog } from '../../components/FormDialog';
 import { TextField } from '../../components/TextField';
+import { Select } from '../../ui/Select';
 import { requiredText, useForm } from '../../lib/useForm';
 import { useSavePlant } from '../../api/mutations';
 
@@ -74,15 +74,15 @@ export function PlantDialog({
         {...form.field('species')}
       />
       <FieldRow label="Lifecycle:" id={lifecycleId}>
-        <SelectNative
+        <Select
           id={lifecycleId}
           name={lifecycle.name}
           value={lifecycle.value}
           options={LIFECYCLE_OPTIONS}
-          onChange={(option) =>
-            lifecycle.onChange({ target: { value: option.value } })
+          onChange={(event) =>
+            lifecycle.onChange({ target: { value: event.target.value } })
           }
-          width="100%"
+          fullWidth
         />
       </FieldRow>
       <TextField label="Planted on:" type="date" {...form.field('plantedAt')} />

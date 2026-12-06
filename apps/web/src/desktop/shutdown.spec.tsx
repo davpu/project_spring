@@ -15,7 +15,7 @@ const openShutdownDialog = () => {
 };
 
 const choose = (label: string) => {
-  fireEvent.click(screen.getByLabelText(label));
+  fireEvent.click(screen.getByRole('radio', { name: label }));
   fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
 };
 

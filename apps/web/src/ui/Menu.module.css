@@ -1,0 +1,49 @@
+.positioner {
+  z-index: 1100;
+  outline: none;
+}
+
+.popup {
+  box-sizing: border-box;
+  min-width: 200px;
+  padding: 4px;
+  border: 2px solid;
+  border-color: var(--bevel-window-colors);
+  box-shadow: var(--bevel-window-shadow);
+  background: var(--c-material);
+  color: var(--c-material-text);
+  outline: none;
+}
+
+.item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  /* react95's "lg" size: room for the 32px Start menu icons. */
+  height: 44px;
+  padding: 0 8px;
+  color: var(--c-material-text);
+  font-size: 1rem;
+  white-space: nowrap;
+  user-select: none;
+  outline: none;
+}
+
+/* Highlighted by the pointer or the arrow keys. */
+.item[data-highlighted] {
+  background: var(--c-hover);
+  color: var(--c-material-text-invert);
+}
+
+.item[data-disabled] {
+  -webkit-text-fill-color: var(--c-material-text-disabled);
+  color: var(--c-material-text-disabled);
+  text-shadow: 1px 1px var(--c-material-text-disabled-shadow);
+}
+
+.separator {
+  margin: 0;
+  border-top: 2px solid var(--c-border-dark);
+  border-bottom: 2px solid var(--c-border-lightest);
+}

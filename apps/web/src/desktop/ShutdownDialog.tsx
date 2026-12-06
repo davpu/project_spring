@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Radio, Window, WindowContent, WindowHeader } from 'react95';
+import { Window, WindowContent, WindowHeader } from 'react95';
 import { Button } from '../ui/Button';
+import { Radio, RadioGroup } from '../ui/Radio';
 import { Computer4 } from '@react95/icons/Computer4';
 import styled from 'styled-components';
 
@@ -36,14 +37,6 @@ const Header = styled(WindowHeader)`
 const Body = styled(WindowContent)`
   display: flex;
   gap: 16px;
-`;
-
-const Choices = styled.fieldset`
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  border: none;
 `;
 
 const Actions = styled.div`
@@ -89,21 +82,18 @@ export function ShutdownDialog({ onConfirm, onCancel }: ShutdownDialogProps) {
               onConfirm(choice);
             }}
           >
-            <Choices>
-              <legend style={{ padding: 0, marginBottom: 8 }}>
-                Are you sure you want to:
-              </legend>
+            <p id="shutdown-question" style={{ marginBottom: 8 }}>
+              Are you sure you want to:
+            </p>
+            <RadioGroup
+              aria-labelledby="shutdown-question"
+              value={choice}
+              onValueChange={(value) => setChoice(value as ShutdownChoice)}
+            >
               {CHOICES.map((c) => (
-                <Radio
-                  key={c.value}
-                  name="shutdown-choice"
-                  value={c.value}
-                  label={c.label}
-                  checked={choice === c.value}
-                  onChange={() => setChoice(c.value)}
-                />
+                <Radio key={c.value} value={c.value} label={c.label} />
               ))}
-            </Choices>
+            </RadioGroup>
             <Actions>
               <Button type="submit" primary autoFocus style={{ width: 80 }}>
                 Yes
