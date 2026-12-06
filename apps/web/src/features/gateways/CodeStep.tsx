@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { CreatePairingCodeResponse } from '@org/shared';
-import { Button, Frame } from 'react95';
+import { Button } from '../../ui/Button';
+import { Frame } from '../../ui/Frame';
 import { Dialog } from '../../components/Dialog';
 import { FormError } from '../../components/FormError';
 import { Actions, Muted, Stack } from '../../components/layout';

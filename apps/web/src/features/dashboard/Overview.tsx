@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { GatewayDto, PlanterDto } from '@org/shared';
-import { Button, GroupBox } from 'react95';
+import { Button } from '../../ui/Button';
+import { GroupBox } from '../../ui/GroupBox';
 import {
   ActionCell,
   Cell,

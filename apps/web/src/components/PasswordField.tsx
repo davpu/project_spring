@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from 'react95';
+import { Button } from '../ui/Button';
 import { TextField, type TextFieldProps } from './TextField';
 
 export function PasswordField(

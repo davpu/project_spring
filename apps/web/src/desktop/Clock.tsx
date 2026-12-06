@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Frame } from 'react95';
+import { Frame } from '../ui/Frame';
 import { Timedate } from '@react95/icons/Timedate';
 import styled from 'styled-components';
 

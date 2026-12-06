@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { METRICS, type Metric } from '@org/shared';
-import { Button, GroupBox } from 'react95';
+import { Button } from '../../ui/Button';
+import { GroupBox } from '../../ui/GroupBox';
 import { LineChart } from '../../components/LineChart';
 import { Loaded } from '../../components/Loaded';
 import { Row, Stack } from '../../components/layout';

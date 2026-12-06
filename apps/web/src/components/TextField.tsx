@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { TextInput, type TextInputProps } from 'react95';
+import { TextInput, type TextInputProps } from '../ui/TextInput';
 import styled from 'styled-components';
 import { FieldRow } from './FieldRow';
 
@@ -21,10 +21,7 @@ export type TextFieldProps = {
   hint?: ReactNode;
   /** Rendered next to the input, e.g. a show/hide toggle. */
   adornment?: ReactNode;
-} & Omit<
-  Extract<TextInputProps, { multiline?: false }>,
-  'multiline' | 'fullWidth'
->;
+} & Omit<TextInputProps, 'fullWidth'>;
 
 export function TextField({
   label,

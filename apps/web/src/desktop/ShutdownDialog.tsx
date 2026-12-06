@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, Radio, Window, WindowContent, WindowHeader } from 'react95';
+import { Radio, Window, WindowContent, WindowHeader } from 'react95';
+import { Button } from '../ui/Button';
 import { Computer4 } from '@react95/icons/Computer4';
 import styled from 'styled-components';
 

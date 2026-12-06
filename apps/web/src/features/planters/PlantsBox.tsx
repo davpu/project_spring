@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { PlantDto, PlanterDetailDto } from '@org/shared';
-import { Button, GroupBox } from 'react95';
+import { Button } from '../../ui/Button';
+import { GroupBox } from '../../ui/GroupBox';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { EmptyNote } from '../../components/EmptyNote';
 import { Muted, Row, Stack } from '../../components/layout';

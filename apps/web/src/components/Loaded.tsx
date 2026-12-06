@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Button, Hourglass } from 'react95';
+import { Button } from '../ui/Button';
+import { Hourglass } from '../ui/Hourglass';
 import { describeError } from '../api/client';
 import { formatTime } from '../lib/format';
 import { Centered, Muted, Row } from './layout';

@@ -1,5 +1,5 @@
 import { LoginRequestSchema } from '@org/shared';
-import { Button } from 'react95';
+import { Button } from '../../ui/Button';
 import styled from 'styled-components';
 import { FormError } from '../../components/FormError';
 import { PasswordField } from '../../components/PasswordField';

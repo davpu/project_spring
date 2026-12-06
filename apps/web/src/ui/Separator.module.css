@@ -1,0 +1,6 @@
+.separator {
+  width: 100%;
+  margin: 0;
+  border-top: 2px solid var(--c-border-dark);
+  border-bottom: 2px solid var(--c-border-lightest);
+}

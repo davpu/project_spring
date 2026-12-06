@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Password1010 } from '@react95/icons/Password1010';
-import { Button } from 'react95';
+import { Button } from '../../ui/Button';
 import styled from 'styled-components';
 
 /** Icon | prompt and fields | buttons, like the Win95 "Welcome to Windows" logon. */

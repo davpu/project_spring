@@ -1,5 +1,6 @@
 import { Outlet, useLocation, useNavigate } from '@tanstack/react-router';
-import { Button, Tab, TabBody, Tabs } from 'react95';
+import { Tab, TabBody, Tabs } from 'react95';
+import { Button } from '../../ui/Button';
 import styled from 'styled-components';
 import { Muted } from '../../components/layout';
 import { useSession } from '../../app/session/useSession';

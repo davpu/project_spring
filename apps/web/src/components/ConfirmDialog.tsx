@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Button } from 'react95';
+import { Button } from '../ui/Button';
 import { describeError } from '../api/client';
 import { trackBusy } from '../lib/busy';
 import { Dialog } from './Dialog';

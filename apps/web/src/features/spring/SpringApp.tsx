@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMatch, useNavigate } from '@tanstack/react-router';
-import { Hourglass } from 'react95';
+import { Hourglass } from '../../ui/Hourglass';
 import { useSession } from '../../app/session/useSession';
 import { ForgotPasswordView } from '../auth/ForgotPasswordView';
 import { LoginView } from '../auth/LoginView';

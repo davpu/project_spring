@@ -1,5 +1,5 @@
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
-import { Button } from 'react95';
+import { Button } from '../ui/Button';
 import { Dialog } from './Dialog';
 import { FormError } from './FormError';
 import { Actions, Stack } from './layout';

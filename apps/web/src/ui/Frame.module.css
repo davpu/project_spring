@@ -1,0 +1,28 @@
+.frame {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  background: var(--c-material);
+  color: var(--c-material-text);
+  font-size: 1rem;
+  border: 2px solid;
+}
+
+/* Raised, like a window or a panel. */
+.window {
+  border-color: var(--bevel-window-colors);
+  box-shadow: var(--bevel-window-shadow);
+}
+
+/* Sunken by one step: status bar fields, the clock, tiles. */
+.well {
+  border-color: var(--bevel-status-colors);
+}
+
+/* Sunken by two steps on white, like a text field. */
+.field {
+  border-color: var(--bevel-field-colors);
+  box-shadow: var(--bevel-field-shadow);
+  background: var(--c-canvas);
+  color: var(--c-canvas-text);
+}

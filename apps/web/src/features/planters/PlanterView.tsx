@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
-import { Button } from 'react95';
+import { Button } from '../../ui/Button';
 import { EmptyNote } from '../../components/EmptyNote';
 import { Loaded } from '../../components/Loaded';
 import { Muted, Row, Stack } from '../../components/layout';

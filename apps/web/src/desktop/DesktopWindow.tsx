@@ -1,4 +1,5 @@
-import { Button, Window, WindowContent, WindowHeader } from 'react95';
+import { Window, WindowContent, WindowHeader } from 'react95';
+import { Button } from '../ui/Button';
 import styled from 'styled-components';
 import { DesktopWindowContext } from './useDesktopWindow';
 import { useWindowGeometry } from './useWindowGeometry';

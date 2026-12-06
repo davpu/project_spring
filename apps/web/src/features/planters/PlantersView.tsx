@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { PlanterDto } from '@org/shared';
-import { Button } from 'react95';
+import { Button } from '../../ui/Button';
 import {
   ActionCell,
   Cell,

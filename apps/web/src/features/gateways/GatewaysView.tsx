@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import type { GatewayDto } from '@org/shared';
-import { Button } from 'react95';
+import { Button } from '../../ui/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import {
   ActionCell,

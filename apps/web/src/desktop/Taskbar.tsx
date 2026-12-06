@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  AppBar,
-  Button,
-  MenuList,
-  MenuListItem,
-  Separator,
-  Toolbar,
-} from 'react95';
+import { AppBar, MenuList, MenuListItem, Toolbar } from 'react95';
+import { Button } from '../ui/Button';
+import { Separator } from '../ui/Separator';
 import { Computer4 } from '@react95/icons/Computer4';
 import { FileFind } from '@react95/icons/FileFind';
 import { Folder } from '@react95/icons/Folder';

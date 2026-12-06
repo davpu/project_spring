@@ -1,4 +1,6 @@
-import { Button, GroupBox, TextInput } from 'react95';
+import { Button } from '../../ui/Button';
+import { GroupBox } from '../../ui/GroupBox';
+import { TextInput } from '../../ui/TextInput';
 import { Muted, Row, Stack } from '../../components/layout';
 import { DEFAULT_THRESHOLD } from '../../lib/moisture';
 

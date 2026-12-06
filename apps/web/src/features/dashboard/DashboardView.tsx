@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Button } from 'react95';
+import { Button } from '../../ui/Button';
 import { EmptyNote } from '../../components/EmptyNote';
 import { Loaded, type QueryState } from '../../components/Loaded';
 import { gatewayListQuery, planterListQuery } from '../../api/queries';

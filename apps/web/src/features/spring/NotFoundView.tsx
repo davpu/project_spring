@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { Button } from 'react95';
+import { Button } from '../../ui/Button';
 import { EmptyNote } from '../../components/EmptyNote';
 
 /** Shown in the Spring window for a path it has no page for. */

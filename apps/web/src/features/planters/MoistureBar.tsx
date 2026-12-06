@@ -1,4 +1,4 @@
-import { ProgressBar } from 'react95';
+import { ProgressBar } from '../../ui/ProgressBar';
 import styled from 'styled-components';
 
 const BarWrap = styled.div`

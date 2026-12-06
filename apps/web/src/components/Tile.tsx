@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Frame } from 'react95';
+import { Frame } from '../ui/Frame';
 import { Muted, Stack } from './layout';
 import { TONE_COLOR, type Tone } from './Status';
 
