@@ -7,7 +7,8 @@
     "contract:gen": "nx run shared:contract-gen",
     "db:generate": "drizzle-kit generate --config libs/db/drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config libs/db/drizzle.config.ts",
-    "db:studio": "drizzle-kit studio --config libs/db/drizzle.config.ts"
+    "db:studio": "drizzle-kit studio --config libs/db/drizzle.config.ts",
+    "db:seed": "jiti apps/api/src/dev/seed.ts"
   },
   "private": true,
   "dependencies": {

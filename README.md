@@ -151,8 +151,11 @@ pnpm install
 cp .env.example .env        # set JWT_SECRET to your own value
 docker compose --env-file .env -f infra/docker-compose.yml up -d
 pnpm db:migrate
+pnpm db:seed                # optional: demo@example.com / Spring95demo with 30 days of data
 pnpm nx serve api           # http://localhost:3000/api/health
 ```
+
+The seed replaces only the demo account, so run it again whenever the API tests have emptied the database or the readings have gone stale (the web app calls a planter's data old after 15 minutes).
 
 The API refuses to start with an incomplete environment and lists everything that is missing. `JWT_SECRET` signs session cookies and must be at least 32 characters.
 
