@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { RouterProvider } from '@tanstack/react-router';
 import * as ReactDOM from 'react-dom/client';
+import './ui/global.css';
 import { Providers } from './app/Providers';
 import { createAppRouter } from './app/router';
 

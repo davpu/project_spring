@@ -1,0 +1,88 @@
+/*
+ * Win95 design tokens. Colours are react95's "original" theme, so new
+ * components match the react95 ones they replace.
+ */
+:root {
+  /* Surfaces and text */
+  --c-material: #c6c6c6;
+  --c-material-dark: #9a9e9c;
+  --c-material-text: #0a0a0a;
+  --c-material-text-disabled: #848584;
+  --c-material-text-disabled-shadow: #fefefe;
+  --c-material-text-invert: #fefefe;
+  --c-canvas: #ffffff;
+  --c-canvas-text: #0a0a0a;
+  --c-canvas-text-disabled: #848584;
+  --c-desktop: #008080;
+  --c-tooltip: #fefbcc;
+
+  /* Selection, title bars, progress */
+  --c-hover: #060084;
+  --c-header: #060084;
+  --c-header-text: #fefefe;
+  --c-header-inactive: #7f787f;
+  --c-header-inactive-text: #c6c6c6;
+  --c-progress: #060084;
+
+  /* Links and focus */
+  --c-anchor: #1034a6;
+  --c-anchor-visited: #440381;
+  --c-focus-secondary: #fefe03;
+
+  /* The four greys every bevel is drawn with */
+  --c-border-lightest: #fefefe;
+  --c-border-light: #dfdfdf;
+  --c-border-dark: #848584;
+  --c-border-darkest: #0a0a0a;
+  --c-flat-light: #d8d8d8;
+  --c-flat-dark: #9e9e9e;
+
+  --font-ui: 'ms_sans_serif', sans-serif;
+
+  /*
+   * Bevels: a 2px border for the outer ring and an inset box-shadow for the
+   * inner one. Use as
+   *   border: 2px solid;
+   *   border-color: var(--bevel-button-colors);
+   *   box-shadow: var(--bevel-button-shadow);
+   * Border colours are top, right, bottom, left.
+   */
+  --bevel-window-colors: var(--c-border-light) var(--c-border-darkest)
+    var(--c-border-darkest) var(--c-border-light);
+  --bevel-window-shadow:
+    inset 1px 1px 0 1px var(--c-border-lightest),
+    inset -1px -1px 0 1px var(--c-border-dark);
+
+  --bevel-button-colors: var(--c-border-lightest) var(--c-border-darkest)
+    var(--c-border-darkest) var(--c-border-lightest);
+  --bevel-button-shadow:
+    inset 1px 1px 0 1px var(--c-border-light),
+    inset -1px -1px 0 1px var(--c-border-dark);
+
+  --bevel-pressed-colors: var(--c-border-darkest) var(--c-border-lightest)
+    var(--c-border-lightest) var(--c-border-darkest);
+  --bevel-pressed-shadow:
+    inset 1px 1px 0 1px var(--c-border-dark),
+    inset -1px -1px 0 1px var(--c-border-light);
+
+  /* Sunken: text fields, wells, the chart */
+  --bevel-field-colors: var(--c-border-dark) var(--c-border-lightest)
+    var(--c-border-lightest) var(--c-border-dark);
+  --bevel-field-shadow:
+    inset 1px 1px 0 1px var(--c-border-darkest),
+    inset -1px -1px 0 1px var(--c-border-light);
+
+  /* Etched line around group boxes */
+  --bevel-grouping-colors: var(--c-border-dark) var(--c-border-lightest)
+    var(--c-border-lightest) var(--c-border-dark);
+  --bevel-grouping-shadow:
+    inset 1px 1px 0 1px var(--c-border-lightest),
+    inset -1px -1px 0 1px var(--c-border-dark);
+
+  /* One-pixel sunken edge: status bar fields, the clock */
+  --bevel-status-colors: var(--c-border-dark) var(--c-border-lightest)
+    var(--c-border-lightest) var(--c-border-dark);
+
+  --shadow-window: 4px 4px 10px 0 rgba(0, 0, 0, 0.35);
+  --focus-outline: 2px dotted var(--c-material-text);
+}

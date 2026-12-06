@@ -1,0 +1,176 @@
+/*
+ * Page-wide styles: reset, font, cursors. Everything else belongs to a
+ * component's own CSS module.
+ */
+@import './tokens.css';
+
+@font-face {
+  font-family: 'ms_sans_serif';
+  src: url('../assets/fonts/ms_sans_serif.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'ms_sans_serif';
+  src: url('../assets/fonts/ms_sans_serif_bold.woff2') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+}
+
+/* The reset react95 shipped, minus what browsers no longer need. */
+html,
+body,
+div,
+span,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+a,
+abbr,
+address,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strong,
+sub,
+sup,
+var,
+b,
+u,
+i,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+menu,
+nav,
+output,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  vertical-align: baseline;
+}
+
+body {
+  color: black;
+  line-height: 1.5;
+}
+
+ol,
+ul,
+li {
+  list-style: none;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+body,
+input,
+select,
+textarea,
+button {
+  font-family: var(--font-ui);
+}
+
+/*
+ * Win95 arrow everywhere, over any component's pointer cursor; text fields
+ * keep the I-beam. Same specificity as the arrow rule and later, so it wins
+ * there but still loses to the busy hourglass below.
+ */
+html,
+html * {
+  cursor:
+    url('../assets/cursors/arrow.svg') 0 0,
+    default !important;
+}
+
+html :where(input:not([type='checkbox'], [type='radio']), textarea) {
+  cursor: text !important;
+}
+
+/* Set by lib/busy.ts while anything is loading. */
+html[data-busy],
+html[data-busy] * {
+  cursor:
+    url('../assets/cursors/hourglass.svg') 8 13,
+    wait !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
