@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   Inject,
+  Ip,
   NotFoundException,
   Post,
   Req,
@@ -58,9 +59,10 @@ export class AuthController {
   @Throttle(CREDENTIAL_LIMIT)
   async login(
     @Body(new ZodValidationPipe(LoginRequestSchema)) body: LoginRequest,
+    @Ip() ip: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<UserDto> {
-    const user = await this.auth.login(body);
+    const user = await this.auth.login(body, ip);
     await this.startSession(res, user.id);
     return user;
   }
@@ -83,8 +85,9 @@ export class AuthController {
   async resetPassword(
     @Body(new ZodValidationPipe(ResetPasswordRequestSchema))
     body: ResetPasswordRequest,
+    @Ip() ip: string,
   ): Promise<void> {
-    await this.passwordReset.reset(body);
+    await this.passwordReset.reset(body, ip);
   }
 
   /** Ends the session on the server too, so a copy of the cookie stops working. */

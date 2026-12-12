@@ -21,6 +21,7 @@ import type { ResetPasswordRequest } from '@org/shared';
 import { APP_CONFIG, type AppConfig } from '../config/config';
 import { DB } from '../db/db.module';
 import { MailService } from '../mail/mail.service';
+import { LoginAttempts } from './login-attempts';
 import { hashPassword } from './password';
 
 export const RESET_TTL_MINUTES = 60;
@@ -45,6 +46,7 @@ export class PasswordResetService {
     @Inject(DB) private readonly db: Database,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly mail: MailService,
+    private readonly attempts: LoginAttempts,
   ) {}
 
   /**
@@ -107,10 +109,14 @@ export class PasswordResetService {
    * simultaneous attempts exactly one wins, then sets the password in the same
    * transaction, signing out every session of the account. Whatever is wrong with the token, the answer is the same.
    */
-  async reset({ token, password }: ResetPasswordRequest): Promise<void> {
+  /** `ip` is the client's address; its sign-in failures for the account are lifted. */
+  async reset(
+    { token, password }: ResetPasswordRequest,
+    ip: string,
+  ): Promise<void> {
     // The slow part happens before the transaction, so it does not hold it open.
     const passwordHash = await hashPassword(password);
-    await this.db.transaction(async (tx) => {
+    const email = await this.db.transaction(async (tx) => {
       const [claimed] = await tx
         .update(passwordResets)
         .set({ usedAt: sql`now()` })
@@ -124,10 +130,11 @@ export class PasswordResetService {
         .returning({ userId: passwordResets.userId });
       if (!claimed) throw new BadRequestException(INVALID_TOKEN);
 
-      await tx
+      const [user] = await tx
         .update(users)
         .set({ passwordHash })
-        .where(eq(users.id, claimed.userId));
+        .where(eq(users.id, claimed.userId))
+        .returning({ email: users.email });
       // Any other link that was still open is for the password that no longer exists.
       await tx
         .delete(passwordResets)
@@ -139,6 +146,11 @@ export class PasswordResetService {
         );
       // Whoever knew the old password may still be signed in; sign everyone out.
       await tx.delete(sessions).where(eq(sessions.userId, claimed.userId));
+      return user.email;
     });
+    // Following the link proves the account is theirs. Failed sign-ins, maybe
+    // someone else's meant to lock them out, should not keep them from using
+    // the new password from here.
+    this.attempts.proven(email, ip);
   }
 }

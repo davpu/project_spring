@@ -9,6 +9,7 @@ import { and, eq, gt, lte, sessions, sql, users, type Database } from '@org/db';
 import type { LoginRequest, RegisterRequest, UserDto } from '@org/shared';
 import { PG_UNIQUE_VIOLATION, pgErrorCode } from '../common/pg-errors';
 import { DB } from '../db/db.module';
+import { LoginAttempts } from './login-attempts';
 import { hashPassword, verifyAgainstDummy, verifyPassword } from './password';
 
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -20,6 +21,7 @@ export class AuthService {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly jwt: JwtService,
+    private readonly attempts: LoginAttempts,
   ) {}
 
   async register({ email, password }: RegisterRequest): Promise<UserDto> {
@@ -40,7 +42,10 @@ export class AuthService {
     }
   }
 
-  async login({ email, password }: LoginRequest): Promise<UserDto> {
+  /** `ip` is the client's address, for the per-account limits (see LoginAttempts). */
+  async login({ email, password }: LoginRequest, ip: string): Promise<UserDto> {
+    // Before any await: see LoginAttempts.begin.
+    this.attempts.begin(email, ip);
     const [user] = await this.db
       .select()
       .from(users)
@@ -50,6 +55,7 @@ export class AuthService {
       : await verifyAgainstDummy(password);
     if (!user || !ok)
       throw new UnauthorizedException('Invalid email or password');
+    this.attempts.proven(email, ip);
     return { id: user.id, email: user.email };
   }
 
