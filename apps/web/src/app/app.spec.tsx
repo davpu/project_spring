@@ -489,7 +489,7 @@ describe('signed in', () => {
     ).toBeTruthy();
     expect(screen.getByText('Basil')).toBeTruthy();
 
-    // The chart asks for the last 24 hours of soil moisture by default...
+    // The chart asks for the last 6 hours (raw readings) of soil moisture by default...
     const readingCalls = () =>
       api.calls.filter((c) => c.path.startsWith('/planters/p1/readings?'));
     const first = new URLSearchParams(readingCalls()[0].path.split('?')[1]);
@@ -498,7 +498,7 @@ describe('signed in', () => {
     const hours = (q: URLSearchParams) =>
       (Date.parse(q.get('to') ?? '') - Date.parse(q.get('from') ?? '')) /
       3_600_000;
-    expect(hours(first)).toBeCloseTo(24, 1);
+    expect(hours(first)).toBeCloseTo(6, 1);
 
     // ...and a new range or metric issues a new request.
     fireEvent.click(screen.getByRole('button', { name: '7 days' }));

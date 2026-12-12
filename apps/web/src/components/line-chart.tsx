@@ -44,9 +44,23 @@ type Props = {
   fixedAxis?: { min: number; max: number };
   /** Draws a dashed line, e.g. the "needs water" limit. */
   threshold?: number;
+  /**
+   * The time range that was asked for. The x axis spans it, so a few points
+   * sit where they belong in time instead of being stretched across the chart.
+   */
+  range?: { from: string; to: string };
 };
 
-export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
+/** Width of the x axis when there is a single point and no range. */
+const LONE_POINT_SPAN_MS = 2 * 3600 * 1000;
+
+export function LineChart({
+  metric,
+  points,
+  fixedAxis,
+  threshold,
+  range,
+}: Props) {
   const [hover, setHover] = useState<number | null>(null);
 
   if (points.length === 0) {
@@ -56,22 +70,31 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
   }
 
   const times = points.map((p) => Date.parse(p.time));
-  const t0 = times[0];
-  const t1 = times[times.length - 1];
+  // The axis covers the asked-for range and at least the data. A single point
+  // with no range gets a window around it, so the axis never has zero width:
+  // that put every point and every time label on top of each other.
+  let t0 = Math.min(times[0], range ? Date.parse(range.from) : Infinity);
+  let t1 = Math.max(
+    times[times.length - 1],
+    range ? Date.parse(range.to) : -Infinity,
+  );
+  if (t1 === t0) {
+    t0 -= LONE_POINT_SPAN_MS / 2;
+    t1 += LONE_POINT_SPAN_MS / 2;
+  }
   const values = points.flatMap((p) => [p.min, p.max]);
   if (threshold !== undefined) values.push(threshold);
   const { min, max, step } = axisBounds(values, fixedAxis);
 
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
-  const x = (t: number) =>
-    PAD.left + (t1 === t0 ? plotW / 2 : ((t - t0) / (t1 - t0)) * plotW);
+  const x = (t: number) => PAD.left + ((t - t0) / (t1 - t0)) * plotW;
   const y = (v: number) => PAD.top + (1 - (v - min) / (max - min)) * plotH;
 
   const line = points
     .map((p, i) => `${i ? 'L' : 'M'}${x(times[i])},${y(p.avg)}`)
     .join(' ');
-  const area = `${line} L${x(t1)},${y(min)} L${x(t0)},${y(min)} Z`;
+  const area = `${line} L${x(times[times.length - 1])},${y(min)} L${x(times[0])},${y(min)} Z`;
   const band =
     points.some((p) => p.min !== p.max) && points.length > 1
       ? `${points.map((p, i) => `${i ? 'L' : 'M'}${x(times[i])},${y(p.max)}`).join(' ')} ${points
@@ -149,23 +172,13 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
         {band && <path className="chart__band" d={band} />}
         <path className="chart__area" d={area} />
         {threshold !== undefined && (
-          <g>
-            <line
-              className="chart__threshold"
-              x1={PAD.left}
-              x2={W - PAD.right}
-              y1={y(threshold)}
-              y2={y(threshold)}
-            />
-            <text
-              className="chart__threshold-label"
-              x={W - PAD.right - 4}
-              y={y(threshold) - 6}
-              textAnchor="end"
-            >
-              needs water below {threshold}%
-            </text>
-          </g>
+          <line
+            className="chart__threshold"
+            x1={PAD.left}
+            x2={W - PAD.right}
+            y1={y(threshold)}
+            y2={y(threshold)}
+          />
         )}
         <path className="chart__line" d={line} />
         {points.length <= 60 &&
@@ -196,6 +209,18 @@ export function LineChart({ metric, points, fixedAxis, threshold }: Props) {
           </g>
         )}
       </svg>
+      {/* The threshold is named below the chart, not on its line, where the
+          label covered the newest readings. */}
+      {threshold !== undefined && (
+        <div className="chart__legend">
+          <svg width="24" height="8" aria-hidden="true">
+            <line className="chart__threshold" x1={0} x2={24} y1={4} y2={4} />
+          </svg>
+          <span className="chart__threshold-label">
+            needs water below {threshold}%
+          </span>
+        </div>
+      )}
       <div className="chart__readout" aria-live="polite">
         {hovered ? (
           <>

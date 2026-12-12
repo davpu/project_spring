@@ -73,7 +73,7 @@ export interface PlantDto {
 
 // ---- readings ------------------------------------------------------------
 
-export const READING_BUCKETS = ['raw', 'hour', 'day'] as const;
+export const READING_BUCKETS = ['raw', '5min', 'hour', 'day'] as const;
 export type ReadingBucket = (typeof READING_BUCKETS)[number];
 
 const IsoInstantSchema = z.iso.datetime({ offset: true });
@@ -111,10 +111,14 @@ export interface ReadingsResponse {
   points: ReadingPointDto[];
 }
 
-/** Picks the coarsest bucket that still gives a useful number of points. */
+/**
+ * Picks the coarsest bucket that still gives a useful number of points.
+ * Never `raw`: a node reports every ~30 s, which is too dense to read as a
+ * chart even over a few hours. Ask for `raw` explicitly to get every reading.
+ */
 export function defaultBucket(from: Date, to: Date): ReadingBucket {
   const hours = (to.getTime() - from.getTime()) / 3_600_000;
-  if (hours <= 6) return 'raw';
+  if (hours <= 24) return '5min';
   if (hours <= 14 * 24) return 'hour';
   return 'day';
 }

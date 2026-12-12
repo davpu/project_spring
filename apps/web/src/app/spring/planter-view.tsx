@@ -40,7 +40,11 @@ import { useLiveRefresh } from '../api/live';
 import { useResource } from '../api/use-resource';
 import { PlantDialog } from './plant-dialog';
 
+// Up to 24 hours the API returns 5-minute averages; longer ranges come as
+// hourly or daily averages (see `defaultBucket`). Raw readings (every ~30 s)
+// are never charted: they are too dense to read.
 const RANGES = [
+  { id: '6h', label: '6 hours', hours: 6 },
   { id: '24h', label: '24 hours', hours: 24 },
   { id: '7d', label: '7 days', hours: 24 * 7 },
   { id: '30d', label: '30 days', hours: 24 * 30 },
@@ -88,7 +92,7 @@ function ReadingsBox({
   threshold: number;
 }) {
   const [metric, setMetric] = useState<Metric>('soilHumidity');
-  const [range, setRange] = useState<RangeId>('24h');
+  const [range, setRange] = useState<RangeId>('6h');
   const hours = RANGES.find((r) => r.id === range)?.hours ?? 24;
 
   const readings = useResource(
@@ -139,13 +143,20 @@ function ReadingsBox({
         <Loaded resource={readings}>
           {(data) => (
             <div style={{ opacity: readings.loading ? 0.6 : 1 }}>
+              {/* Style the chart from the metric the data is for, not the
+                  selected one: the old data stays up while the new loads. */}
               <LineChart
-                metric={metric}
+                metric={data.metric}
                 points={data.points}
                 fixedAxis={
-                  metric === 'airTemperature' ? undefined : { min: 0, max: 100 }
+                  data.metric === 'airTemperature'
+                    ? undefined
+                    : { min: 0, max: 100 }
                 }
-                threshold={metric === 'soilHumidity' ? threshold : undefined}
+                threshold={
+                  data.metric === 'soilHumidity' ? threshold : undefined
+                }
+                range={{ from: data.from, to: data.to }}
               />
             </div>
           )}

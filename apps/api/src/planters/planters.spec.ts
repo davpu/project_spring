@@ -314,6 +314,46 @@ describe('planters, plants and readings', () => {
       ]);
     });
 
+    it('averages raw readings into 5-minute buckets', async () => {
+      const { agent, planterId } = await withTemperatures();
+      await insertReading(
+        t,
+        planterId,
+        'airTemperature',
+        '2026-05-01T10:06:30Z',
+        14,
+      );
+      const res = await get(agent, planterId, {
+        metric: 'airTemperature',
+        bucket: '5min',
+        ...day,
+      }).expect(200);
+      expect(res.body.bucket).toBe('5min');
+      expect(res.body.points).toEqual([
+        {
+          time: '2026-05-01T10:05:00.000Z',
+          avg: 12,
+          min: 10,
+          max: 14,
+          samples: 2,
+        },
+        {
+          time: '2026-05-01T10:35:00.000Z',
+          avg: 20,
+          min: 20,
+          max: 20,
+          samples: 1,
+        },
+        {
+          time: '2026-05-01T11:10:00.000Z',
+          avg: 30,
+          min: 30,
+          max: 30,
+          samples: 1,
+        },
+      ]);
+    });
+
     it('rolls up by day, weighting hourly averages by their sample count', async () => {
       const { agent, planterId } = await withTemperatures();
       const res = await get(agent, planterId, {
@@ -400,8 +440,12 @@ describe('planters, plants and readings', () => {
             to,
           }).expect(200)
         ).body.bucket;
+      // Even short ranges are averaged: every ~30 s reading is too dense to chart.
       expect(await pick('2026-05-01T00:00:00Z', '2026-05-01T05:00:00Z')).toBe(
-        'raw',
+        '5min',
+      );
+      expect(await pick('2026-05-01T00:00:00Z', '2026-05-02T00:00:00Z')).toBe(
+        '5min',
       );
       expect(await pick('2026-05-01T00:00:00Z', '2026-05-08T00:00:00Z')).toBe(
         'hour',
@@ -413,7 +457,7 @@ describe('planters, plants and readings', () => {
       const recent = await get(agent, planterId, {
         metric: 'airTemperature',
       }).expect(200);
-      expect(recent.body.bucket).toBe('hour');
+      expect(recent.body.bucket).toBe('5min');
       expect(Date.parse(recent.body.to) - Date.parse(recent.body.from)).toBe(
         86_400_000,
       );
@@ -426,6 +470,13 @@ describe('planters, plants and readings', () => {
       await bad({});
       await bad({ metric: 'nope' });
       await bad({ metric: 'airTemperature', bucket: 'minute' });
+      // 5-minute averages are computed from raw readings, so they are capped too.
+      await bad({
+        metric: 'airTemperature',
+        bucket: '5min',
+        from: '2026-05-01T00:00:00Z',
+        to: '2026-05-04T00:00:00Z',
+      });
       await bad({ metric: 'airTemperature', from: 'yesterday' });
       await bad({ metric: 'airTemperature', from: day.to, to: day.from });
       await bad({ metric: 'airTemperature', from: day.from, to: day.from });
