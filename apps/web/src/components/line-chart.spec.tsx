@@ -53,4 +53,34 @@ describe('LineChart', () => {
     ).toBeTruthy();
     expect(screen.getByText('needs water below 30%')).toBeTruthy();
   });
+
+  it('spreads the time labels for a single point instead of stacking them', () => {
+    const { container } = render(
+      <LineChart metric="airTemperature" points={[point(13, 21.3)]} />,
+    );
+    const xs = [...container.querySelectorAll('text.chart__axis')]
+      .filter((t) => t.getAttribute('y') === String(260 - 8))
+      .map((t) => Number(t.getAttribute('x')));
+    expect(xs).toHaveLength(5);
+    expect(new Set(xs).size).toBe(5);
+  });
+
+  it('places sparse points within the asked-for range', () => {
+    const { container } = render(
+      <LineChart
+        metric="airTemperature"
+        points={[point(12, 21), point(13, 22)]}
+        range={{
+          from: '2026-10-24T00:00:00.000Z',
+          to: '2026-10-25T00:00:00.000Z',
+        }}
+      />,
+    );
+    const xs = [...container.querySelectorAll('text.chart__axis')]
+      .filter((t) => t.getAttribute('y') === String(260 - 8))
+      .map((t) => Number(t.getAttribute('x')));
+    // The axis runs the whole day: first label at the left edge, last at the right.
+    expect(xs[0]).toBe(44);
+    expect(xs[4]).toBe(800 - 16);
+  });
 });
