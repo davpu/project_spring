@@ -16,7 +16,7 @@ x-api-build: &api-build
 
 services:
   db:
-    image: timescale/timescaledb:latest-pg17
+    image: timescale/timescaledb:2.32.3-pg17
     restart: unless-stopped
     environment:
       POSTGRES_USER: spring
@@ -33,7 +33,7 @@ services:
       retries: 10
 
   mosquitto:
-    image: eclipse-mosquitto:2
+    image: eclipse-mosquitto:2.1.4-alpine
     restart: unless-stopped
     environment:
       # Only used when the dynamic-security config is first created; changing

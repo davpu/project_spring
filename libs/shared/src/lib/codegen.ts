@@ -36,7 +36,7 @@ export const ARTIFACTS = {
 } as const;
 
 /**
- * Node-RED 4.0 builds the core `json` node's validator as `new Ajv()` on ajv 8,
+ * Node-RED 4.1 builds the core `json` node's validator as `new Ajv()` on ajv 8,
  * which means draft-07. Zod's default draft 2020-12 would not compile there.
  */
 const JSON_SCHEMA_TARGET = 'draft-7' as const;

@@ -10,7 +10,7 @@ name: spring-gateway
 
 services:
   mosquitto:
-    image: eclipse-mosquitto:2
+    image: eclipse-mosquitto:2.1.4-alpine
     restart: unless-stopped
     environment:
       NODE_MQTT_USER: ${NODE_MQTT_USER:-}
@@ -28,7 +28,7 @@ services:
     command: ['/usr/sbin/mosquitto', '-c', '/mosquitto/config/mosquitto.conf']
 
   nodered:
-    image: nodered/node-red:4.0
+    image: nodered/node-red:4.1.12-22
     restart: unless-stopped
     ports:
       - '127.0.0.1:${NODE_RED_PORT:-1880}:1880' # editor from this machine only

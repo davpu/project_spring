@@ -19,7 +19,7 @@ jobs:
     # constraints and the continuous aggregate are what they are checking.
     services:
       db:
-        image: timescale/timescaledb:latest-pg17
+        image: timescale/timescaledb:2.32.3-pg17
         env:
           POSTGRES_USER: spring
           POSTGRES_PASSWORD: spring
@@ -53,11 +53,39 @@ jobs:
       - run: pnpm nx format:check
       - run: pnpm nx run-many -t lint test build typecheck
 
+  # The ESP32 node is not part of the Nx workspace, so nothing above compiles
+  # it. A change to the generated contract header (or to main.cpp) that no
+  # longer builds would otherwise only show up when someone next flashes a node.
+  # No config.h exists here: main.cpp falls back to its placeholder defaults.
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - run: pio run -d firmware -e esp32dev
+
+  # Starts the gateway's real Node-RED image on this repo's flow, settings and
+  # generated contract. The flow's logic is unit-tested in the main job
+  # (libs/shared/src/lib/gateway-flow.spec.ts); this catches a flow or settings
+  # file that Node-RED itself refuses to load.
+  gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sh infra/nodered/smoke-test.sh
+
   # Runs only for main, and only once every check above has passed on that
   # commit. The secrets belong to the "production" environment, so a pull request
   # cannot read them. See docs/deploy.md for how the key and the server are set up.
   deploy:
-    needs: main
+    needs: [main, firmware, gateway]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment: production

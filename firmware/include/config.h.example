@@ -25,3 +25,6 @@
 // note the raw ADC value in air and submerged, from the serial monitor.
 // #define SOIL_RAW_DRY 3200
 // #define SOIL_RAW_WET 1510
+// Raw counts past either point still read as soil; beyond, the probe is
+// treated as unplugged and soil humidity is left out.
+// #define SOIL_RAW_MARGIN 300

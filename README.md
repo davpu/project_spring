@@ -120,7 +120,7 @@ pnpm contract:gen
 
 These files are committed and must not be edited by hand. `pnpm nx test shared` fails if they drift from the schema, so CI catches a forgotten regeneration. After regenerating, `docker compose --env-file .env -f infra/docker-compose.yml restart nodered` is enough; the flow itself does not change.
 
-The JSON Schema is emitted as draft-07 and with no `format` keywords, because Node-RED 4.0 builds its validator as `new Ajv()` on ajv 8 and refuses to compile a schema containing an unknown format.
+The JSON Schema is emitted as draft-07 and with no `format` keywords, because Node-RED 4.1 builds its validator as `new Ajv()` on ajv 8 and refuses to compile a schema containing an unknown format.
 
 ### Running the gateway locally
 
