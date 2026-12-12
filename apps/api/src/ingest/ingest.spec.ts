@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { eq, gateways, planters, readings } from '@org/db';
-import { topics } from '@org/shared';
+import { topics, type LiveEvent } from '@org/shared';
+import { LiveService } from '../live/live.service';
 import {
   createTestApp,
   insertGateway,
@@ -11,14 +12,28 @@ import {
 describe('ingest', () => {
   let t: TestApp;
   let gatewayId: string;
+  let userId: string;
   beforeAll(async () => {
     t = await createTestApp();
   });
   afterAll(() => t.close());
   beforeEach(async () => {
     const { id } = await signUp(t);
+    userId = id;
     gatewayId = await insertGateway(t, id);
   });
+
+  /** Everything the live stream would send to `userId`. */
+  const watchLive = (forUser = userId) => {
+    const seen: LiveEvent[] = [];
+    const sub = t.app
+      .get(LiveService)
+      .forUser(forUser)
+      .subscribe((e) => {
+        seen.push(e);
+      });
+    return { seen, stop: () => sub.unsubscribe() };
+  };
 
   const send = (
     body: unknown,
@@ -230,6 +245,77 @@ describe('ingest', () => {
         .from(planters)
         .where(eq(planters.gatewayId, ghost));
       expect(created).toHaveLength(0);
+    });
+  });
+
+  describe('live updates', () => {
+    it('announces stored readings to the owner only', async () => {
+      const mine = watchLive();
+      const stranger = watchLive((await signUp(t)).id);
+      const at = new Date('2026-05-01T10:00:00Z');
+      await send({ airTemperature: 21.4, soilHumidity: 37 }, { at });
+      const [planter] = await planterRows();
+
+      expect(mine.seen).toEqual([
+        {
+          type: 'reading',
+          planterId: planter.id,
+          gatewayId,
+          time: at.toISOString(),
+          values: { airTemperature: 21.4, soilHumidity: 37 },
+        },
+      ]);
+      expect(stranger.seen).toEqual([]);
+      mine.stop();
+      stranger.stop();
+    });
+
+    it('announces nothing for a dropped message', async () => {
+      const mine = watchLive();
+      await send({ temp: 1 });
+      expect(mine.seen).toEqual([]);
+      mine.stop();
+    });
+  });
+
+  describe('gateway status', () => {
+    const status = (payload: string, id = gatewayId, at = new Date()) =>
+      t.ingest.handleStatus(topics.status(id), Buffer.from(payload), at);
+    const gatewayRow = async () =>
+      (await t.db.select().from(gateways).where(eq(gateways.id, gatewayId)))[0];
+
+    it('records online with the time, and offline without moving it', async () => {
+      const live = watchLive();
+      const at = new Date('2026-05-01T10:00:00Z');
+      expect(await status('online', gatewayId, at)).toBe('stored');
+      expect(await gatewayRow()).toMatchObject({
+        status: 'online',
+        lastSeenAt: at,
+      });
+
+      const later = new Date('2026-05-01T11:00:00Z');
+      expect(await status('offline\n', gatewayId, later)).toBe('stored');
+      expect(await gatewayRow()).toMatchObject({
+        status: 'offline',
+        lastSeenAt: at,
+      });
+
+      expect(live.seen).toEqual([
+        { type: 'gateway', gatewayId, status: 'online', at: at.toISOString() },
+        {
+          type: 'gateway',
+          gatewayId,
+          status: 'offline',
+          at: later.toISOString(),
+        },
+      ]);
+      live.stop();
+    });
+
+    it('drops anything but online/offline, and unknown gateways', async () => {
+      expect(await status('rebooting')).toBe('bad-status');
+      expect(await status('online', randomUUID())).toBe('unknown-gateway');
+      expect((await gatewayRow()).status).toBeNull();
     });
   });
 });

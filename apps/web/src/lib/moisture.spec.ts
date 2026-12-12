@@ -53,6 +53,16 @@ describe('gatewayOnline', () => {
       false,
     );
   });
+
+  it('believes the status the gateway announced over the age of its data', () => {
+    const old = ago(STALE_AFTER_MS + 1000);
+    expect(gatewayOnline({ lastSeenAt: old, status: 'online' }, NOW)).toBe(
+      true,
+    );
+    expect(
+      gatewayOnline({ lastSeenAt: ago(1000), status: 'offline' }, NOW),
+    ).toBe(false);
+  });
 });
 
 describe('lastUpdate', () => {

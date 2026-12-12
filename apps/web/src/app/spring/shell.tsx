@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Tab, TabBody, Tabs } from 'react95';
 import styled from 'styled-components';
 import { Muted } from '../../components/win95';
+import { useLive } from '../api/live';
 import { useSession } from '../session';
 import { DashboardView } from './dashboard-view';
 import { GatewaysView } from './gateways-view';
@@ -36,6 +37,7 @@ const Body = styled(TabBody)`
 
 export function SpringShell() {
   const { user, logout } = useSession();
+  const { connected } = useLive();
   const [nav, setNav] = useState<Nav>({
     tab: 'dashboard',
     planterId: null,
@@ -54,6 +56,7 @@ export function SpringShell() {
       <Top>
         <Muted>
           Logged on as <b>{user?.email}</b>
+          {connected ? ' · live' : ''}
         </Muted>
         <Button size="sm" onClick={() => void logout()}>
           Log out

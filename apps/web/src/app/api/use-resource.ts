@@ -7,6 +7,8 @@ export type Resource<T> = {
   /** True while the first load, a `reload()` or a key change is in flight. */
   loading: boolean;
   reload: () => void;
+  /** Like `reload`, but in the background: no `loading`, no hourglass. */
+  refresh: () => void;
 };
 
 /**
@@ -65,6 +67,10 @@ export function useResource<T>(
   }, [refreshMs]);
 
   const reload = useCallback(() => setTick((t) => t + 1), []);
+  const refresh = useCallback(() => {
+    backgroundRef.current = true;
+    setTick((t) => t + 1);
+  }, []);
 
-  return { data, error, loading, reload };
+  return { data, error, loading, reload, refresh };
 }

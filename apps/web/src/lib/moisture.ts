@@ -50,10 +50,17 @@ export function soilStatus(
   return soil.value < threshold ? 'dry' : 'ok';
 }
 
+/**
+ * A gateway that announces its state on its status topic is believed: `online`
+ * once connected, `offline` from its last will. One that never announced
+ * anything (an older flow) counts as online while its telemetry is recent.
+ */
 export function gatewayOnline(
-  gateway: Pick<GatewayDto, 'lastSeenAt'>,
+  gateway: Pick<GatewayDto, 'lastSeenAt'> & Partial<Pick<GatewayDto, 'status'>>,
   now = Date.now(),
 ): boolean {
+  if (gateway.status === 'online') return true;
+  if (gateway.status === 'offline') return false;
   return (
     gateway.lastSeenAt !== null &&
     now - Date.parse(gateway.lastSeenAt) <= STALE_AFTER_MS

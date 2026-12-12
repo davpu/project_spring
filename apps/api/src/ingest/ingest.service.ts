@@ -1,7 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { gateways, planters, readings, type Database } from '@org/db';
 import {
+  GatewayStatusSchema,
   TelemetryPayloadSchema,
+  parseStatusTopic,
   parseTelemetryTopic,
   telemetryToReadings,
   topics,
@@ -9,6 +11,7 @@ import {
 import { eq, sql } from '@org/db';
 import { PG_FOREIGN_KEY_VIOLATION, pgErrorCode } from '../common/pg-errors';
 import { DB } from '../db/db.module';
+import { LiveService } from '../live/live.service';
 import { DynsecService } from '../mqtt/dynsec.service';
 import { MqttService } from '../mqtt/mqtt.service';
 
@@ -18,7 +21,8 @@ export type IngestOutcome =
   | 'bad-json'
   | 'invalid-payload'
   | 'bad-timestamp'
-  | 'unknown-gateway';
+  | 'unknown-gateway'
+  | 'bad-status';
 
 /** Telemetry is a handful of numbers; anything bigger is not from our gateway. */
 const MAX_PAYLOAD_BYTES = 4096;
@@ -45,16 +49,20 @@ export class IngestService {
     @Inject(DB) private readonly db: Database,
     mqtt: MqttService,
     dynsec: DynsecService,
+    private readonly live: LiveService,
   ) {
+    const filters = [topics.telemetryFilter, topics.statusFilter];
     mqtt.onConnect(async () => {
       await dynsec.ensureIngestAccess();
-      await mqtt.subscribe([topics.telemetryFilter]);
-      this.logger.log(`Subscribed to ${topics.telemetryFilter}`);
+      await mqtt.subscribe(filters);
+      this.logger.log(`Subscribed to ${filters.join(', ')}`);
     });
     mqtt.onMessage(async (topic, payload) => {
       // The dynamic-security replies arrive through the same connection.
       if (topic.startsWith('$CONTROL/')) return;
-      const outcome = await this.handleMessage(topic, payload);
+      const outcome = parseStatusTopic(topic)
+        ? await this.handleStatus(topic, payload)
+        : await this.handleMessage(topic, payload);
       if (outcome !== 'stored') {
         this.logger.warn(`Dropped message on ${topic}: ${outcome}`);
       }
@@ -84,33 +92,81 @@ export class IngestService {
     if (age > MAX_AGE_MS || -age > MAX_FUTURE_MS) return 'bad-timestamp';
 
     const { gatewayId, sensorKey } = parsedTopic;
-    const stored = await this.store(gatewayId, sensorKey, rows);
-    if (!stored) return 'unknown-gateway';
+    const planterId = await this.store(gatewayId, sensorKey, rows);
+    if (!planterId) return 'unknown-gateway';
 
-    await this.db
+    const [owner] = await this.db
       .update(gateways)
       .set({ lastSeenAt: receivedAt })
-      .where(eq(gateways.id, gatewayId));
+      .where(eq(gateways.id, gatewayId))
+      .returning({ userId: gateways.userId });
+    if (owner) {
+      this.live.publish(owner.userId, {
+        type: 'reading',
+        planterId,
+        gatewayId,
+        time: rows[0].time.toISOString(),
+        values: Object.fromEntries(rows.map((r) => [r.metric, r.value])),
+      });
+    }
     return 'stored';
   }
 
+  /**
+   * A gateway's `online`/`offline` announcement. The gateway publishes it
+   * retained, so after the API (re)subscribes it gets every gateway's current
+   * state at once, including an `offline` it missed while it was down.
+   */
+  async handleStatus(
+    topic: string,
+    payload: Buffer,
+    receivedAt = new Date(),
+  ): Promise<IngestOutcome> {
+    const parsedTopic = parseStatusTopic(topic);
+    if (!parsedTopic) return 'bad-topic';
+    const status = GatewayStatusSchema.safeParse(
+      payload.toString('utf8').trim(),
+    );
+    if (!status.success) return 'bad-status';
+
+    const [owner] = await this.db
+      .update(gateways)
+      .set(
+        status.data === 'online'
+          ? { status: status.data, lastSeenAt: receivedAt }
+          : { status: status.data },
+      )
+      .where(eq(gateways.id, parsedTopic.gatewayId))
+      .returning({ userId: gateways.userId });
+    if (!owner) return 'unknown-gateway';
+
+    this.live.publish(owner.userId, {
+      type: 'gateway',
+      gatewayId: parsedTopic.gatewayId,
+      status: status.data,
+      at: receivedAt.toISOString(),
+    });
+    return 'stored';
+  }
+
+  /** Returns the planter the rows went to, or null for an unknown gateway. */
   private async store(
     gatewayId: string,
     sensorKey: string,
     rows: ReturnType<typeof telemetryToReadings>,
-  ): Promise<boolean> {
+  ): Promise<string | null> {
     // A cached planter id goes stale if the planter was deleted meanwhile; the
     // foreign key then rejects the insert, and one retry re-resolves it.
     for (let attempt = 0; ; attempt++) {
       const planterId = await this.resolvePlanter(gatewayId, sensorKey);
-      if (!planterId) return false;
+      if (!planterId) return null;
       try {
         await this.db
           .insert(readings)
           .values(rows.map((row) => ({ planterId, ...row })))
           // QoS 1 can redeliver; the primary key makes that harmless.
           .onConflictDoNothing();
-        return true;
+        return planterId;
       } catch (error) {
         if (pgErrorCode(error) !== PG_FOREIGN_KEY_VIOLATION || attempt > 0) {
           throw error;

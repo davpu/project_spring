@@ -12,6 +12,7 @@ import {
 import { formatRelative, formatValue } from '../../lib/format';
 import { getThreshold, lastUpdate, soilStatus } from '../../lib/moisture';
 import { planters } from '../api/api';
+import { useLiveRefresh } from '../api/live';
 import { useResource } from '../api/use-resource';
 import type { Navigate } from './shell';
 import { ActionCell, Cell, DataTable, Num, TableRow } from './tables';
@@ -22,6 +23,7 @@ export function PlantersView({ go }: { go: Navigate }) {
     'planters',
     30_000,
   );
+  useLiveRefresh(list.refresh);
   const [toDelete, setToDelete] = useState<PlanterDto | null>(null);
   const now = Date.now();
 

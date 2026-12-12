@@ -20,6 +20,7 @@ import {
   soilStatus,
 } from '../../lib/moisture';
 import { gateways, planters } from '../api/api';
+import { useLiveRefresh } from '../api/live';
 import { useResource } from '../api/use-resource';
 import type { Navigate } from './shell';
 import { ActionCell, Cell, DataTable, Num, TableRow } from './tables';
@@ -35,6 +36,7 @@ export function DashboardView({ go }: { go: Navigate }) {
     'dashboard',
     REFRESH_MS,
   );
+  useLiveRefresh(overview.refresh);
 
   return (
     <Loaded resource={overview}>

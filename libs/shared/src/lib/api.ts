@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { METRICS, type Metric } from './metrics.js';
+import type { GatewayStatus } from './topics.js';
 
 /** Request and response contracts of the REST API, shared with the web app. */
 
@@ -17,6 +18,11 @@ export interface GatewayDto {
   id: string;
   name: string;
   lastSeenAt: string | null;
+  /**
+   * What the gateway last announced on `gateways/<id>/status`: `online` when it
+   * connects, `offline` from its last will. Null until it announced anything.
+   */
+  status: GatewayStatus | null;
   createdAt: string;
   planterCount: number;
 }
@@ -116,3 +122,31 @@ export function defaultBucket(from: Date, to: Date): ReadingBucket {
 export interface PlanterDetailDto extends PlanterDto {
   plants: PlantDto[];
 }
+
+// ---- live updates (GET /live, server-sent events) -------------------------
+
+/** New readings were stored for a planter. */
+export interface LiveReadingEvent {
+  type: 'reading';
+  planterId: string;
+  gatewayId: string;
+  time: string;
+  values: Partial<Record<Metric, number>>;
+}
+
+/** A gateway connected to or dropped off the broker. */
+export interface LiveGatewayEvent {
+  type: 'gateway';
+  gatewayId: string;
+  status: GatewayStatus;
+  at: string;
+}
+
+/**
+ * One event on the `GET /live` stream, sent as the SSE `data` of a message
+ * whose event name is its `type`. Only the signed-in user's own gateways and
+ * planters appear. The stream also sends a `ping` event with no data every
+ * 25 seconds so proxies do not close an idle connection.
+ */
+export type LiveEvent = LiveReadingEvent | LiveGatewayEvent;
+export const LIVE_EVENT_TYPES = ['reading', 'gateway'] as const;

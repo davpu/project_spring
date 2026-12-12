@@ -36,6 +36,7 @@ import {
 import { requiredText, useForm } from '../../lib/use-form';
 import { planters, plants } from '../api/api';
 import { ApiError } from '../api/client';
+import { useLiveRefresh } from '../api/live';
 import { useResource } from '../api/use-resource';
 import { PlantDialog } from './plant-dialog';
 
@@ -98,6 +99,10 @@ function ReadingsBox({
     },
     `${planterId}:${metric}:${range}`,
     60_000,
+  );
+  useLiveRefresh(
+    readings.refresh,
+    (e) => e.type === 'reading' && e.planterId === planterId,
   );
 
   return (
@@ -289,6 +294,10 @@ export function PlanterView({
     (signal) => planters.get(id, signal),
     `planter:${id}`,
     30_000,
+  );
+  useLiveRefresh(
+    planter.refresh,
+    (e) => e.type === 'reading' && e.planterId === id,
   );
   const [threshold, setThresholdValue] = useState(() => getThreshold(id));
   const [renaming, setRenaming] = useState(false);

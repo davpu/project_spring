@@ -21,6 +21,7 @@ import { gatewayOnline } from '../../lib/moisture';
 import { requiredText, useForm } from '../../lib/use-form';
 import { gateways, pairing } from '../api/api';
 import { describeError } from '../api/client';
+import { useLiveRefresh } from '../api/live';
 import { useResource } from '../api/use-resource';
 import type { Navigate } from './shell';
 import { ActionCell, Cell, DataTable, Num, TableRow } from './tables';
@@ -171,10 +172,7 @@ function PairDialog({
   );
 }
 
-/**
- * The API has no online flag: it only records when telemetry last arrived, so
- * "online" means "sent data within the last `STALE_AFTER_MS`".
- */
+/** See `gatewayOnline` for what counts as online. */
 function GatewayStatus({ gateway, now }: { gateway: GatewayDto; now: number }) {
   if (gateway.lastSeenAt === null) {
     return <Status tone="neutral">Never connected</Status>;
@@ -198,6 +196,7 @@ export function GatewaysView({
     'gateways',
     30_000,
   );
+  useLiveRefresh(list.refresh);
   const [pairingOpen, setPairingOpen] = useState(pairNow);
   const [justPaired, setJustPaired] = useState(false);
   const [toRemove, setToRemove] = useState<GatewayDto | null>(null);

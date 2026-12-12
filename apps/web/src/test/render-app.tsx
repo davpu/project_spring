@@ -36,6 +36,7 @@ export const gateway = (over: Partial<GatewayDto> = {}): GatewayDto => ({
   id: 'g1',
   name: 'Balcony',
   lastSeenAt: minutesAgo(1),
+  status: null,
   createdAt: minutesAgo(10_000),
   planterCount: 1,
   ...over,

@@ -1,0 +1,61 @@
+# The gateway that runs at home (a Raspberry Pi, a NAS, any machine on the same
+# LAN as the nodes): a local broker for the nodes and Node-RED, which validates
+# what they send and forwards it to the production broker over TLS.
+#
+# Usage, from the repo root on the gateway machine:
+#   cp infra/gateway/.env.example infra/gateway/.env   # and fill in the local passwords
+#   sh infra/gateway/pair.sh <PAIRING-CODE> https://clinio.cz infra/gateway/.env
+#   docker compose --env-file infra/gateway/.env -f infra/gateway/docker-compose.yml up -d
+name: spring-gateway
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    environment:
+      NODE_MQTT_USER: ${NODE_MQTT_USER:-}
+      NODE_MQTT_PASSWORD: ${NODE_MQTT_PASSWORD:-}
+      GATEWAY_LOCAL_USER: ${GATEWAY_LOCAL_USER:-gateway}
+      GATEWAY_LOCAL_PASSWORD: ${GATEWAY_LOCAL_PASSWORD:-}
+    ports:
+      # The nodes connect to this machine's LAN address on this port.
+      - '${LOCAL_MQTT_PORT:-1883}:1883'
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto-entrypoint.sh:/entrypoint.sh:ro
+      - mosquitto-data:/mosquitto/data
+    entrypoint: ['/bin/sh', '/entrypoint.sh']
+    command: ['/usr/sbin/mosquitto', '-c', '/mosquitto/config/mosquitto.conf']
+
+  nodered:
+    image: nodered/node-red:4.0
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${NODE_RED_PORT:-1880}:1880' # editor from this machine only
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      GATEWAY_ID: '${GATEWAY_ID:?pair the gateway first with infra/gateway/pair.sh}'
+      LOCAL_MQTT_HOST: mosquitto
+      LOCAL_MQTT_PORT: '1883'
+      LOCAL_MQTT_USER: ${GATEWAY_LOCAL_USER:-gateway}
+      LOCAL_MQTT_PASSWORD: ${GATEWAY_LOCAL_PASSWORD:-}
+      # From pairing. mqtts:// with the server certificate verified.
+      CLOUD_MQTT_URL: '${CLOUD_MQTT_URL:?pair the gateway first with infra/gateway/pair.sh}'
+      MQTT_GATEWAY_USER: ${MQTT_GATEWAY_USER:?pair the gateway first}
+      MQTT_GATEWAY_PASSWORD: ${MQTT_GATEWAY_PASSWORD:?pair the gateway first}
+      MQTT_CLIENT_ID: gateway-${GATEWAY_ID}
+      LOCAL_MQTT_CLIENT_ID: gateway-${GATEWAY_ID}-local
+      GATEWAY_STATUS_TOPIC: gateways/${GATEWAY_ID}/status
+    volumes:
+      # The same flow and settings as the dev stack; only the environment differs.
+      - nodered-data:/data
+      - ../nodered/data/flows.json:/data/flows.json:ro
+      - ../nodered/data/flows_cred.json:/data/flows_cred.json:ro
+      - ../nodered/data/settings.js:/data/settings.js:ro
+      - ../nodered/contract:/contract:ro
+    depends_on:
+      - mosquitto
+
+volumes:
+  mosquitto-data:
+  nodered-data:

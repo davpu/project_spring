@@ -18,6 +18,7 @@ export class GatewaysService {
         id: gateways.id,
         name: gateways.name,
         lastSeenAt: gateways.lastSeenAt,
+        status: gateways.status,
         createdAt: gateways.createdAt,
         planterCount: sql<number>`(
           select count(*)::int from planters p where p.gateway_id = gateways.id

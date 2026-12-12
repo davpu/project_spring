@@ -78,6 +78,7 @@ NestJS, under the `/api` prefix. Request and response shapes live in `libs/share
 | `PATCH /planters/:id`, `DELETE /planters/:id`             | rename / delete with its plants and readings                      |
 | `GET /planters/:id/readings`                              | `?metric=&from=&to=&bucket=raw\|hour\|day`, see below             |
 | `POST /planters/:id/plants`                               | add a plant; `PATCH`/`DELETE /plants/:id` to change or remove it  |
+| `GET /live`                                               | server-sent events: new readings and gateway online/offline       |
 | `GET /health`                                             | database and broker connectivity                                  |
 
 `bucket` defaults to `raw` for ranges up to 6 hours, `hour` up to 14 days and `day` beyond that, and the range defaults to the last 24 hours. Hourly and daily points come from the `readings_hourly` continuous aggregate, which includes data not yet materialized, so the newest hour is never missing. A daily average is weighted by sample count, not an average of hourly averages. A raw response is capped at 10 000 points and hourly at 92 days; asking for more is a 400 that says which bucket to use.
@@ -103,7 +104,7 @@ The response holds `gatewayId`, the broker URL, username (the `gatewayId`) and p
 
 ## Gateway
 
-The gateway is Node-RED (`infra/nodered`). It subscribes to `planters/+/telemetry` on the local broker, validates the body against the contract, and republishes it upstream under its own identity. It does not transform the payload: the exact bytes a node sent are what the API receives, so there is no second place where telemetry could be reshaped.
+The gateway is Node-RED (`infra/nodered`). It subscribes to `planters/+/telemetry` on the local broker, validates the body against the contract, and republishes it upstream under its own identity, on a second connection to the cloud broker (`mqtts://` with the certificate verified in production). On that connection it publishes a retained `online` to `gateways/{gatewayId}/status` and leaves `offline` as its last will. In the dev stack both connections go to the same broker; at home it runs from `infra/gateway/`, see [infra/gateway/README.md](infra/gateway/README.md). It does not transform the payload: the exact bytes a node sent are what the API receives, so there is no second place where telemetry could be reshaped.
 
 Anything the gateway and the firmware cannot import from TypeScript is generated from `libs/shared`:
 
