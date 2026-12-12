@@ -162,6 +162,8 @@ export class DynsecService {
         ),
         acl(INGEST_ROLE, 'subscribePattern', topics.statusFilter),
         acl(INGEST_ROLE, 'publishClientReceive', topics.statusFilter),
+        // Only to clear a deleted gateway's retained status.
+        acl(INGEST_ROLE, 'publishClientSend', topics.statusFilter),
       ],
       /already exists/i,
     );

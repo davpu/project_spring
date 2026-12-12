@@ -279,8 +279,18 @@ describe('ingest', () => {
   });
 
   describe('gateway status', () => {
-    const status = (payload: string, id = gatewayId, at = new Date()) =>
-      t.ingest.handleStatus(topics.status(id), Buffer.from(payload), at);
+    const status = (
+      payload: string,
+      id = gatewayId,
+      at = new Date(),
+      retained = false,
+    ) =>
+      t.ingest.handleStatus(
+        topics.status(id),
+        Buffer.from(payload),
+        at,
+        retained,
+      );
     const gatewayRow = async () =>
       (await t.db.select().from(gateways).where(eq(gateways.id, gatewayId)))[0];
 
@@ -310,6 +320,24 @@ describe('ingest', () => {
         },
       ]);
       live.stop();
+    });
+
+    it('takes a replayed retained status as state, not as activity', async () => {
+      const live = watchLive();
+      expect(await status('online', gatewayId, new Date(), true)).toBe(
+        'stored',
+      );
+      expect(await gatewayRow()).toMatchObject({
+        status: 'online',
+        lastSeenAt: null,
+      });
+      expect(live.seen).toEqual([]);
+      live.stop();
+    });
+
+    it('ignores the empty message that clears a status', async () => {
+      expect(await status('', gatewayId, new Date(), true)).toBe('stored');
+      expect((await gatewayRow()).status).toBeNull();
     });
 
     it('drops anything but online/offline, and unknown gateways', async () => {

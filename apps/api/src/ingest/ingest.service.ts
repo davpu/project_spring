@@ -57,11 +57,11 @@ export class IngestService {
       await mqtt.subscribe(filters);
       this.logger.log(`Subscribed to ${filters.join(', ')}`);
     });
-    mqtt.onMessage(async (topic, payload) => {
+    mqtt.onMessage(async (topic, payload, retained) => {
       // The dynamic-security replies arrive through the same connection.
       if (topic.startsWith('$CONTROL/')) return;
       const outcome = parseStatusTopic(topic)
-        ? await this.handleStatus(topic, payload)
+        ? await this.handleStatus(topic, payload, new Date(), retained)
         : await this.handleMessage(topic, payload);
       if (outcome !== 'stored') {
         this.logger.warn(`Dropped message on ${topic}: ${outcome}`);
@@ -116,14 +116,23 @@ export class IngestService {
    * A gateway's `online`/`offline` announcement. The gateway publishes it
    * retained, so after the API (re)subscribes it gets every gateway's current
    * state at once, including an `offline` it missed while it was down.
+   *
+   * A retained `online` is only a claim about the past: a broker restored from
+   * persistence replays it even if the gateway never came back, because a
+   * broker going down fires no last will. So only a live `online` counts as
+   * activity (`lastSeenAt`); the web app treats a gateway as online only while
+   * that activity is recent.
    */
   async handleStatus(
     topic: string,
     payload: Buffer,
     receivedAt = new Date(),
+    retained = false,
   ): Promise<IngestOutcome> {
     const parsedTopic = parseStatusTopic(topic);
     if (!parsedTopic) return 'bad-topic';
+    // An empty retained message is how a status gets cleared (on unpairing).
+    if (payload.length === 0) return 'stored';
     const status = GatewayStatusSchema.safeParse(
       payload.toString('utf8').trim(),
     );
@@ -132,13 +141,14 @@ export class IngestService {
     const [owner] = await this.db
       .update(gateways)
       .set(
-        status.data === 'online'
+        status.data === 'online' && !retained
           ? { status: status.data, lastSeenAt: receivedAt }
           : { status: status.data },
       )
       .where(eq(gateways.id, parsedTopic.gatewayId))
       .returning({ userId: gateways.userId });
     if (!owner) return 'unknown-gateway';
+    if (retained) return 'stored';
 
     this.live.publish(owner.userId, {
       type: 'gateway',

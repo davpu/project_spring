@@ -1,5 +1,6 @@
 import { BadGatewayException } from '@nestjs/common';
 import { eq, gateways, planters } from '@org/db';
+import { topics } from '@org/shared';
 import {
   createTestApp,
   insertGateway,
@@ -64,11 +65,26 @@ describe('gateways', () => {
     await me.agent.delete(`/api/gateways/${id}`).expect(204);
 
     expect(t.dynsec.removeGateway).toHaveBeenCalledWith(id);
+    // Its retained status is cleared on the broker.
+    expect(t.mqtt.publish).toHaveBeenCalledWith(topics.status(id), '', {
+      qos: 1,
+      retain: true,
+    });
     expect(
       await t.db.select().from(gateways).where(eq(gateways.id, id)),
     ).toHaveLength(0);
     expect(
       await t.db.select().from(planters).where(eq(planters.gatewayId, id)),
+    ).toHaveLength(0);
+  });
+
+  it('still unpairs when clearing the retained status fails', async () => {
+    const me = await signUp(t);
+    const id = await insertGateway(t, me.id);
+    t.mqtt.publish.mockRejectedValueOnce(new Error('broker down'));
+    await me.agent.delete(`/api/gateways/${id}`).expect(204);
+    expect(
+      await t.db.select().from(gateways).where(eq(gateways.id, id)),
     ).toHaveLength(0);
   });
 

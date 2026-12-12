@@ -41,7 +41,7 @@ export async function createTestApp() {
     connected: true,
     onConnect: vi.fn(),
     onMessage: vi.fn(),
-    publish: vi.fn(),
+    publish: vi.fn().mockResolvedValue(undefined),
     subscribe: vi.fn(),
   };
 
@@ -78,6 +78,7 @@ export async function createTestApp() {
     app,
     db,
     dynsec,
+    mqtt,
     mail,
     ingest: app.get(IngestService),
     /** A client with its own cookie jar. */

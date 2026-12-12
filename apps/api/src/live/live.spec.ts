@@ -6,7 +6,7 @@ import {
   uniqueEmail,
   type TestApp,
 } from '../test/harness';
-import { LiveService } from './live.service';
+import { LiveService, MAX_STREAMS_PER_USER } from './live.service';
 
 describe('GET /api/live', () => {
   let t: TestApp;
@@ -69,5 +69,44 @@ describe('GET /api/live', () => {
     expect(text).toContain('event: reading\n');
     expect(text).toContain(`data: ${JSON.stringify(event('mine'))}\n`);
     expect(text).not.toContain('not-mine');
+  });
+
+  it('refuses streams past the per-user limit, and frees a slot on close', async () => {
+    const me = await register();
+    const live = t.app.get(LiveService);
+    const open = async () => {
+      const controller = new AbortController();
+      const res = await fetch(`${base}/api/live`, {
+        headers: { cookie: me.cookie },
+        signal: controller.signal,
+      });
+      return { res, controller };
+    };
+
+    const streams = [];
+    for (let i = 0; i < MAX_STREAMS_PER_USER; i++) streams.push(await open());
+    expect(streams.every((s) => s.res.status === 200)).toBe(true);
+    expect(live.streams(me.id)).toBe(MAX_STREAMS_PER_USER);
+
+    const refused = await open();
+    expect(refused.res.status).toBe(429);
+
+    // Another user is not affected.
+    const other = await register();
+    const theirs = await fetch(`${base}/api/live`, {
+      headers: { cookie: other.cookie },
+      signal: AbortSignal.timeout(2000),
+    });
+    expect(theirs.status).toBe(200);
+
+    streams[0].controller.abort();
+    await vi.waitFor(() =>
+      expect(live.streams(me.id)).toBe(MAX_STREAMS_PER_USER - 1),
+    );
+    const again = await open();
+    expect(again.res.status).toBe(200);
+
+    for (const s of [...streams, again]) s.controller.abort();
+    await vi.waitFor(() => expect(live.streams(me.id)).toBe(0));
   });
 });

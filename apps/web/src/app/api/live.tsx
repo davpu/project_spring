@@ -10,7 +10,11 @@ import {
 import { LIVE_EVENT_TYPES, type LiveEvent } from '@org/shared';
 import { useSession } from '../session';
 
-type Listener = (event: LiveEvent) => void;
+/**
+ * A live event, or `null` after the stream came back from an outage: events
+ * may have been missed meanwhile, so every view should reload.
+ */
+type Listener = (event: LiveEvent | null) => void;
 
 type Live = {
   /** True while the event stream is open. */
@@ -23,10 +27,25 @@ const LiveContext = createContext<Live>({
   subscribe: () => () => undefined,
 });
 
+/** Waits before reopening a stream the browser gave up on, doubling to a cap. */
+export const RETRY_MIN_MS = 1_000;
+export const RETRY_MAX_MS = 30_000;
+/**
+ * The server pings every 25 s. A stream silent for longer than this is dead
+ * even if the browser still thinks it is open: a proxy that kept the client
+ * side up after the API went away, a NAT that dropped it quietly.
+ */
+export const SILENCE_LIMIT_MS = 60_000;
+const WATCHDOG_MS = 10_000;
+
 /**
  * One `GET /api/live` event stream for the whole page while someone is signed
- * in. The browser reconnects it on its own after a network blip; the views
- * keep their slow polling as a fallback, so a missed event only delays data.
+ * in. The browser retries a dropped connection by itself, but gives up for
+ * good on an error response (a 502 from the proxy while the API restarts, a
+ * 429): then the stream is reopened here, with backoff. After any outage the
+ * views reload once, since events sent meanwhile are not replayed. A stream
+ * that goes silent past `SILENCE_LIMIT_MS` is reopened too. Slow
+ * polling stays as a fallback, so a missed event only delays data.
  */
 export function LiveProvider({ children }: { children: ReactNode }) {
   const { user } = useSession();
@@ -36,23 +55,73 @@ export function LiveProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!userId || typeof EventSource === 'undefined') return;
-    const source = new EventSource('/api/live', { withCredentials: true });
-    source.onopen = () => setConnected(true);
-    source.onerror = () => setConnected(false);
+    let source: EventSource | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let delay = RETRY_MIN_MS;
+    let hadOutage = false;
+    let stopped = false;
+    let lastHeard = Date.now();
+    const heard = () => {
+      lastHeard = Date.now();
+    };
+
+    const notify = (event: LiveEvent | null) => {
+      for (const listener of listeners.current) listener(event);
+    };
     const handle = (message: MessageEvent<string>) => {
+      heard();
       let event: LiveEvent;
       try {
         event = JSON.parse(message.data) as LiveEvent;
       } catch {
         return;
       }
-      for (const listener of listeners.current) listener(event);
+      notify(event);
     };
-    for (const type of LIVE_EVENT_TYPES) {
-      source.addEventListener(type, handle);
-    }
-    return () => {
+
+    const open = () => {
+      const current = new EventSource('/api/live', { withCredentials: true });
+      source = current;
+      current.onopen = () => {
+        heard();
+        setConnected(true);
+        delay = RETRY_MIN_MS;
+        if (hadOutage) {
+          hadOutage = false;
+          notify(null);
+        }
+      };
+      current.onerror = () => {
+        setConnected(false);
+        hadOutage = true;
+        // CONNECTING means the browser is already retrying by itself.
+        if (current.readyState !== EventSource.CLOSED || stopped) return;
+        current.close();
+        retryTimer = setTimeout(open, delay);
+        delay = Math.min(delay * 2, RETRY_MAX_MS);
+      };
+      for (const type of LIVE_EVENT_TYPES) {
+        current.addEventListener(type, handle);
+      }
+      current.addEventListener('ping', heard);
+    };
+    open();
+
+    const watchdog = setInterval(() => {
+      if (!source || source.readyState !== EventSource.OPEN) return;
+      if (Date.now() - lastHeard < SILENCE_LIMIT_MS) return;
       source.close();
+      setConnected(false);
+      hadOutage = true;
+      clearTimeout(retryTimer);
+      open();
+    }, WATCHDOG_MS);
+
+    return () => {
+      stopped = true;
+      clearInterval(watchdog);
+      clearTimeout(retryTimer);
+      source?.close();
       setConnected(false);
     };
   }, [userId]);
@@ -79,8 +148,9 @@ export function useLive(): Live {
 const COALESCE_MS = 300;
 
 /**
- * Calls `refresh` shortly after a live event that `matches`, coalescing a
- * burst into one call. `refresh` and `matches` may change on every render.
+ * Calls `refresh` shortly after a live event that `matches`, and after the
+ * stream recovers from an outage, coalescing a burst into one call. `refresh`
+ * and `matches` may change on every render.
  */
 export function useLiveRefresh(
   refresh: () => void,
@@ -93,7 +163,7 @@ export function useLiveRefresh(
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const unsubscribe = subscribe((event) => {
-      if (!latest.current.matches(event) || timer) return;
+      if (timer || (event && !latest.current.matches(event))) return;
       timer = setTimeout(() => {
         timer = undefined;
         latest.current.refresh();

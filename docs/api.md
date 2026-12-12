@@ -160,7 +160,7 @@ The code may be typed in any case, with or without the dash or spaces. Returns `
 ]
 ```
 
-`lastSeenAt` is `null` until the first telemetry or `online` announcement arrives. `status` is what the gateway last published on `gateways/{gatewayId}/status` (`online` when it connects, `offline` from its last will or a clean shutdown), and `null` for a gateway that never announced anything.
+`lastSeenAt` is `null` until the first telemetry or `online` announcement arrives. `status` is what the gateway last published on `gateways/{gatewayId}/status` (`online` when it connects, `offline` from its last will or a clean shutdown), and `null` for a gateway that never announced anything. A retained `online` the broker replays (for example after it restarts) does not move `lastSeenAt`, so the web app counts a gateway as online only while `lastSeenAt` is recent and `status` is not `offline`. Unpairing clears the retained status on the broker.
 
 ### `DELETE /gateways/:id`
 
@@ -296,7 +296,7 @@ event: gateway
 data: {"type":"gateway","gatewayId":"65cb...","status":"offline","at":"2026-12-12T08:21:28.540Z"}
 ```
 
-`reading` is sent right after a message is stored, `gateway` when a gateway connects or drops off. A `ping` with empty data every 25 seconds keeps proxies from closing the connection. Not rate limited. Events are not replayed: after a reconnect, load the REST resources again. In the browser use `new EventSource('/api/live')`; the web app refreshes the affected views on each event and keeps slow polling as a fallback.
+`reading` is sent right after a message is stored, `gateway` when a gateway connects or drops off. A `ping` with empty data every 25 seconds keeps proxies from closing the connection; a client that hears nothing for a minute should reopen the stream. Not rate limited, but a user may hold at most 10 open streams; another one answers `429`. Events are not replayed: after a reconnect, load the REST resources again. In the browser use `new EventSource('/api/live')`; the web app refreshes the affected views on each event and keeps slow polling as a fallback.
 
 ## Health
 

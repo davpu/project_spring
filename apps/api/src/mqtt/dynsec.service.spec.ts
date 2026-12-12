@@ -210,6 +210,7 @@ describe('DynsecService', () => {
         'addRoleACL',
         'addRoleACL',
         'addRoleACL',
+        'addRoleACL',
         'getClient',
         'addClientRole',
       ]);
