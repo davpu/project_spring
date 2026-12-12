@@ -1,5 +1,9 @@
 {
-    "broker": {
+    "broker_local": {
+        "user": "${LOCAL_MQTT_USER}",
+        "password": "${LOCAL_MQTT_PASSWORD}"
+    },
+    "broker_cloud": {
         "user": "${MQTT_GATEWAY_USER}",
         "password": "${MQTT_GATEWAY_PASSWORD}"
     }

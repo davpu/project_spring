@@ -50,10 +50,17 @@ export function soilStatus(
   return soil.value < threshold ? 'dry' : 'ok';
 }
 
+/**
+ * Online means recent activity (telemetry, or the gateway announcing `online`
+ * as it connects) and no `offline` since. An `offline`, from the gateway's last
+ * will, counts at once. A bare `online` does not count on its own: a broker
+ * restored from persistence can replay a stale one for a gateway that is gone.
+ */
 export function gatewayOnline(
-  gateway: Pick<GatewayDto, 'lastSeenAt'>,
+  gateway: Pick<GatewayDto, 'lastSeenAt'> & Partial<Pick<GatewayDto, 'status'>>,
   now = Date.now(),
 ): boolean {
+  if (gateway.status === 'offline') return false;
   return (
     gateway.lastSeenAt !== null &&
     now - Date.parse(gateway.lastSeenAt) <= STALE_AFTER_MS

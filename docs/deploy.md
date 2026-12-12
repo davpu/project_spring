@@ -178,9 +178,11 @@ Test it with an account you own: ask for a reset on the sign-in page (or `POST /
 
 These settings are the gateway's (Node-RED), not the server's:
 
-- Pair over HTTPS: `POST https://clinio.cz/api/pair` with the code, see [docs/api.md](api.md).
-- Connect to the broker with `mqtts://clinio.cz:8883`, with TLS on and the server certificate verified, using the username and password from the pairing response. The Node-RED flow currently has `usetls: false` and a host and port from the environment; that has to change before it talks to this broker. **Until it does, do not point it at the server**: its password would travel in cleartext.
-- The local broker in the house can stay plain; it never leaves the LAN.
+The gateway at home runs from `infra/gateway/` (a local broker for the nodes plus Node-RED). See [infra/gateway/README.md](../infra/gateway/README.md). In short:
+
+- Pair over HTTPS: `sh infra/gateway/pair.sh <CODE> https://clinio.cz infra/gateway/.env` calls `POST /api/pair` and writes the gateway id and broker credentials, see [docs/api.md](api.md).
+- Node-RED connects to the broker at the URL from pairing, `mqtts://clinio.cz:8883`, with TLS and the server certificate verified against the system CAs (the Let's Encrypt certificate Caddy obtained). It announces `online` (retained) on `gateways/<id>/status` and sets `offline` as its last will.
+- The local broker in the house stays plain; it never leaves the LAN.
 
 ## Backups
 

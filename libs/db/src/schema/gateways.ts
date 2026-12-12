@@ -14,6 +14,8 @@ export const gateways = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text().notNull(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
+    /** Last `online`/`offline` the gateway announced on its status topic. */
+    status: text({ enum: ['online', 'offline'] }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

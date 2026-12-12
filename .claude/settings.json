@@ -14,5 +14,17 @@
     "network": {
       "allowedDomains": ["www.google-analytics.com"]
     }
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Read(./.env.production)",
+      "Edit(./.env.production)",
+      "Read(./infra/gateway/.env)",
+      "Edit(./infra/gateway/.env)",
+      "Read(./firmware/include/config.h)",
+      "Edit(./firmware/include/config.h)"
+    ]
   }
 }

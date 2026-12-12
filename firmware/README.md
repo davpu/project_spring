@@ -148,5 +148,5 @@ Every measurement is optional, so a node whose DHT22 fails still reports soil hu
 ## Known gaps
 
 - PubSubClient only publishes at QoS 0, while the gateway subscribes at QoS 1. A message lost between the node and the gateway is not retried.
-- The node does not pair with the API. Its broker credentials are set at flash time, and the gateway's own identity is configured by hand, so nothing here reflects the pairing flow in `libs/shared/src/lib/pairing.ts` yet.
+- The node does not pair with the API. Its local broker credentials are set at flash time; only the gateway pairs (`infra/gateway/pair.sh`). For a node at home, point it at the gateway machine from `infra/gateway/`, see its README.
 - There is no sleep or power management. The node is assumed to be mains powered.

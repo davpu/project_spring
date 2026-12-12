@@ -14,7 +14,7 @@ const CONTROL_TOPIC = '$CONTROL/dynamic-security/v1';
 const RESPONSE_TOPIC = `${CONTROL_TOPIC}/response`;
 const REQUEST_TIMEOUT_MS = 5000;
 
-/** Role the API itself needs: read every gateway's telemetry, nothing else. */
+/** Role the API itself needs: read every gateway's telemetry and status, nothing else. */
 const INGEST_ROLE = 'api-ingest';
 
 export type DynsecCommand = { command: string } & Record<string, unknown>;
@@ -160,6 +160,10 @@ export class DynsecService {
           'publishClientReceive',
           'gateways/+/planters/+/telemetry',
         ),
+        acl(INGEST_ROLE, 'subscribePattern', topics.statusFilter),
+        acl(INGEST_ROLE, 'publishClientReceive', topics.statusFilter),
+        // Only to clear a deleted gateway's retained status.
+        acl(INGEST_ROLE, 'publishClientSend', topics.statusFilter),
       ],
       /already exists/i,
     );
