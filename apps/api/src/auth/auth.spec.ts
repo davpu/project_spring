@@ -1,3 +1,4 @@
+import { LOGIN_LIMIT_PER_ADDRESS } from './login-attempts';
 import {
   PASSWORD,
   createTestApp,
@@ -104,6 +105,66 @@ describe('auth', () => {
       .expect(200);
     expect(res.body).toEqual({ id, email });
     await agent.get('/api/auth/me').expect(200);
+  });
+
+  describe('failed sign-ins per account', () => {
+    const login = (email: string, password: string) =>
+      t.anonymous().post('/api/auth/login').send({ email, password });
+    const failUpToLimit = async (email: string) => {
+      for (let i = 0; i < LOGIN_LIMIT_PER_ADDRESS.limit; i++) {
+        await login(email, 'wrong-password').expect(401);
+      }
+    };
+
+    it('refuses the account after the limit, even with the right password', async () => {
+      const { email } = await signUp(t);
+      await failUpToLimit(email);
+      const res = await login(email, PASSWORD).expect(429);
+      expect(res.body.message).toMatch(/too many failed sign-ins/i);
+    });
+
+    it('counts the address however it is typed', async () => {
+      const { email } = await signUp(t);
+      await failUpToLimit(` ${email.toUpperCase()} `);
+      await login(email, PASSWORD).expect(429);
+    });
+
+    it('does not affect other accounts', async () => {
+      const victim = await signUp(t);
+      const other = await signUp(t);
+      await failUpToLimit(victim.email);
+      await login(other.email, PASSWORD).expect(200);
+    });
+
+    it('treats an unknown address like a known one', async () => {
+      const email = uniqueEmail();
+      await failUpToLimit(email);
+      await login(email, 'wrong-password').expect(429);
+    });
+
+    it('counts concurrent attempts before any of them is answered', async () => {
+      const { email } = await signUp(t);
+      const results = await Promise.all(
+        Array.from({ length: 25 }, () => login(email, 'wrong-password')),
+      );
+      const statuses = results.map((r) => r.status);
+      expect(statuses.filter((s) => s === 401)).toHaveLength(
+        LOGIN_LIMIT_PER_ADDRESS.limit,
+      );
+      expect(statuses.filter((s) => s === 429)).toHaveLength(
+        25 - LOGIN_LIMIT_PER_ADDRESS.limit,
+      );
+    });
+
+    it('starts counting again after a successful sign-in', async () => {
+      const { email } = await signUp(t);
+      for (let i = 0; i < LOGIN_LIMIT_PER_ADDRESS.limit - 1; i++) {
+        await login(email, 'wrong-password').expect(401);
+      }
+      await login(email, PASSWORD).expect(200);
+      await failUpToLimit(email);
+      await login(email, PASSWORD).expect(429);
+    });
   });
 
   it('logs out', async () => {

@@ -4,6 +4,7 @@ import { APP_CONFIG, type AppConfig } from '../config/config';
 import { AuthController } from './auth.controller';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
+import { LoginAttempts } from './login-attempts';
 import { PasswordResetService } from './password-reset.service';
 
 @Global()
@@ -15,7 +16,7 @@ import { PasswordResetService } from './password-reset.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard, PasswordResetService],
+  providers: [AuthService, AuthGuard, LoginAttempts, PasswordResetService],
   exports: [AuthService, AuthGuard],
 })
 export class AuthModule {}

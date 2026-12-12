@@ -6,6 +6,7 @@ import {
   uniqueEmail,
   type TestApp,
 } from '../test/harness';
+import { LOGIN_LIMIT_PER_ADDRESS } from './login-attempts';
 import { MAX_PENDING_RESETS, hashResetToken } from './password-reset.service';
 
 const NEW_PASSWORD = 'Brand-new-password2';
@@ -135,6 +136,16 @@ describe('password reset', () => {
       await agent.get('/api/auth/me').expect(401);
       await other.get('/api/auth/me').expect(401);
       await bystander.agent.get('/api/auth/me').expect(200);
+    });
+
+    it('lifts a sign-in lock, so the new password works at once', async () => {
+      const { email } = await signUp(t);
+      for (let i = 0; i < LOGIN_LIMIT_PER_ADDRESS.limit; i++) {
+        await login(email, 'wrong-password').expect(401);
+      }
+      await login(email, PASSWORD).expect(429);
+      await reset(await requestLink(email)).expect(204);
+      await login(email, NEW_PASSWORD).expect(200);
     });
 
     it('does not sign anyone in by itself', async () => {
