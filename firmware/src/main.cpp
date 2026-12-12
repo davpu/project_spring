@@ -52,6 +52,20 @@
 static_assert(SOIL_RAW_DRY != SOIL_RAW_WET,
               "soil calibration endpoints must differ");
 
+// How far past a calibration point a raw value may still be read as real soil,
+// in raw ADC counts. Further out it is not a dry or a soaked planter but a
+// probe that is unplugged or shorted: a floating ADC1 pin reads near 0 or 4095.
+// Such a value is left out of the reading instead of being clamped to 0 or
+// 100 %, which would show up as a planter that needs water.
+#ifndef SOIL_RAW_MARGIN
+#define SOIL_RAW_MARGIN 300
+#endif
+static_assert(SOIL_RAW_MARGIN >= 0, "SOIL_RAW_MARGIN must not be negative");
+constexpr int SOIL_RAW_LOW =
+    (SOIL_RAW_DRY < SOIL_RAW_WET ? SOIL_RAW_DRY : SOIL_RAW_WET) - SOIL_RAW_MARGIN;
+constexpr int SOIL_RAW_HIGH =
+    (SOIL_RAW_DRY > SOIL_RAW_WET ? SOIL_RAW_DRY : SOIL_RAW_WET) + SOIL_RAW_MARGIN;
+
 // GPIO4 is ADC2_CH0, which does not matter here: the DHT22 is a digital
 // one-wire sensor read with digitalRead, and the ADC2/WiFi conflict below
 // applies to the ADC peripheral, not to a pin's digital function.
@@ -199,6 +213,12 @@ static bool ensureMqtt() {
   return false;
 }
 
+static bool soilRawPlausible(int raw) {
+  return raw >= SOIL_RAW_LOW && raw <= SOIL_RAW_HIGH;
+}
+
+// Only for a plausible raw value: a little past a calibration point is still
+// real soil, so it is clamped to the contract's bounds.
 static int soilPercent(int raw) {
   const int percent = map(raw, SOIL_RAW_DRY, SOIL_RAW_WET, 0, 100);
   return constrain(percent, contract::SOIL_HUMIDITY_MIN,
@@ -230,8 +250,13 @@ static contract::TelemetryPayload readSensors() {
   }
 
   const int soilRaw = analogRead(PIN_SOIL);
-  reading.soilHumidity = soilPercent(soilRaw);
-  Serial.printf("soil: raw=%d -> %d %%\n", soilRaw, *reading.soilHumidity);
+  if (soilRawPlausible(soilRaw)) {
+    reading.soilHumidity = soilPercent(soilRaw);
+    Serial.printf("soil: raw=%d -> %d %%\n", soilRaw, *reading.soilHumidity);
+  } else {
+    Serial.printf("soil: raw=%d outside %d..%d - probe unplugged or shorted?\n",
+                  soilRaw, SOIL_RAW_LOW, SOIL_RAW_HIGH);
+  }
 
   return reading;
 }

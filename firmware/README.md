@@ -111,15 +111,16 @@ Seeing it on `planters/#` but not on `gateways/#` means the node is fine and the
 
 The serial monitor says which step failed.
 
-| serial output                                       | what it means                                                                        |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| stuck on `WiFi: connecting to ...`                  | wrong SSID or password, or a 5 GHz network: the ESP32 is 2.4 GHz only                |
-| `state=-2 could not reach the broker`               | wrong `MQTT_HOST`, the node is on a different network, or the stack is not up        |
-| `cannot resolve ... no mDNS answer`                 | a `.local` `MQTT_HOST` that the network does not answer; use the literal address     |
-| `... resolves to X, so the broker is not answering` | the name is fine; the stack is down or the port is not published                     |
-| `state=4 bad username or password`                  | the client exists but the password differs from `config.h`                           |
-| `state=5 not authorised`                            | the client has no role allowing `publishClientSend` on `planters/#`                  |
-| `DHT22: ... read failed`                            | wiring or the missing 10k pull-up; the node still publishes soil humidity on its own |
+| serial output                                       | what it means                                                                                                 |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| stuck on `WiFi: connecting to ...`                  | wrong SSID or password, or a 5 GHz network: the ESP32 is 2.4 GHz only                                         |
+| `state=-2 could not reach the broker`               | wrong `MQTT_HOST`, the node is on a different network, or the stack is not up                                 |
+| `cannot resolve ... no mDNS answer`                 | a `.local` `MQTT_HOST` that the network does not answer; use the literal address                              |
+| `... resolves to X, so the broker is not answering` | the name is fine; the stack is down or the port is not published                                              |
+| `state=4 bad username or password`                  | the client exists but the password differs from `config.h`                                                    |
+| `state=5 not authorised`                            | the client has no role allowing `publishClientSend` on `planters/#`                                           |
+| `DHT22: ... read failed`                            | wiring or the missing 10k pull-up; the node still publishes soil humidity on its own                          |
+| `soil: raw=... outside ...`                         | soil probe unplugged, shorted or on the wrong pin; check the wiring, or widen `SOIL_RAW_MARGIN` / recalibrate |
 
 Guest networks and client isolation are worth ruling out early: they let the node online while blocking it from reaching other devices on the LAN.
 
@@ -127,7 +128,7 @@ Guest networks and client isolation are worth ruling out early: they let the nod
 
 `SOIL_RAW_DRY` and `SOIL_RAW_WET` default to 3200 and 1510, measured on this project's probe. A different probe needs its own numbers: flash the node, watch `soil: raw=...` in the serial monitor, note the value with the probe in air and then submerged, and override both in `config.h`.
 
-The raw value falls as the soil gets wetter, so `SOIL_RAW_DRY` is the larger of the two. The firmware maps that range onto 0 to 100 % and clamps to the contract's bounds, so a probe reading past either calibration point reports 0 or 100 rather than something nonsensical.
+The raw value falls as the soil gets wetter, so `SOIL_RAW_DRY` is the larger of the two. The firmware maps that range onto 0 to 100 % and clamps to the contract's bounds, so a probe reading a little past either calibration point reports 0 or 100 rather than something nonsensical. A raw value more than `SOIL_RAW_MARGIN` (default 300) past either point is not soil at all but an unplugged or shorted probe: the node then leaves soil humidity out of the reading and logs `soil: raw=... outside ...`, so the web app never shows a bogus 0 % ("needs water") or 100 %.
 
 ## Build and flash
 

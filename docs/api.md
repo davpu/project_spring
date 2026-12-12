@@ -213,12 +213,12 @@ The same object plus `"plants": PlantDto[]`.
 
 ### `GET /planters/:id/readings` (session)
 
-| query    | required | meaning                                                           |
-| -------- | -------- | ----------------------------------------------------------------- |
-| `metric` | yes      | `airTemperature`, `airHumidity` or `soilHumidity`                 |
-| `from`   | no       | ISO 8601 with an offset, default 24 hours before `to`             |
-| `to`     | no       | ISO 8601 with an offset, default now                              |
-| `bucket` | no       | `raw`, `hour` or `day`, default chosen from the range (see below) |
+| query    | required | meaning                                                                   |
+| -------- | -------- | ------------------------------------------------------------------------- |
+| `metric` | yes      | `airTemperature`, `airHumidity` or `soilHumidity`                         |
+| `from`   | no       | ISO 8601 with an offset, default 24 hours before `to`                     |
+| `to`     | no       | ISO 8601 with an offset, default now                                      |
+| `bucket` | no       | `raw`, `5min`, `hour` or `day`, default chosen from the range (see below) |
 
 ```bash
 curl -b cookies 'http://localhost:3000/api/planters/b3a0.../readings?metric=airTemperature&from=2026-10-23T00:00:00Z'
@@ -243,10 +243,10 @@ curl -b cookies 'http://localhost:3000/api/planters/b3a0.../readings?metric=airT
 ```
 
 - Every point has `avg`, `min`, `max` and `samples`. A `raw` point is a single reading, so the three values are equal and `samples` is 1. You can draw all buckets with the same code.
-- Default bucket: `raw` for ranges up to 6 hours, `hour` up to 14 days, `day` beyond.
-- `time` is the start of the bucket, in UTC. Days are UTC days. For `hour` and `day`, the first point can start slightly before `from`, because `from` is rounded down to a whole bucket.
+- Default bucket: `5min` for ranges up to 24 hours, `hour` up to 14 days, `day` beyond. `raw` is never the default (a node reports every ~30 s, too dense to chart); ask for it explicitly to get every reading.
+- `time` is the start of the bucket, in UTC. Days are UTC days. For `5min`, `hour` and `day`, the first point can start slightly before `from`, because `from` is rounded down to a whole bucket.
 - The newest, still-open hour is included, so the chart does not end early.
-- Limits, answered with `400` that names the bucket to use instead: `raw` returns at most 10 000 points, `hour` at most 92 days. `from` must be earlier than `to`.
+- Limits, answered with `400` that names the bucket to use instead: `raw` returns at most 10 000 points, `5min` covers at most 2 days, `hour` at most 92 days. `from` must be earlier than `to`.
 - No data in the range gives an empty `points` array, not an error.
 
 ## Plants (session)

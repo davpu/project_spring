@@ -10,8 +10,10 @@ export const DEFAULT_THRESHOLD = 30;
 /**
  * No data for this long means something stopped reporting: a planter is
  * "stale" and a gateway is "offline". One window for both, so a quiet gateway
- * and its planters change state together. The gateway downsamples to about
- * one reading every 5 minutes, so 15 minutes is three missed reports.
+ * and its planters change state together. A node reports every 30 seconds
+ * (PUBLISH_INTERVAL_MS in the firmware) and the gateway forwards every reading
+ * as it is, without downsampling, so 15 minutes is about 30 missed reports:
+ * long enough that a WiFi hiccup or a gateway restart does not flag anything.
  */
 export const STALE_AFTER_MS = 15 * 60 * 1000;
 

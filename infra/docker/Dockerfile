@@ -4,7 +4,7 @@
 #   docker build -f infra/docker/Dockerfile --target web -t spring-web .
 # The api image also runs the migrations (see docker-compose.prod.yml).
 
-FROM node:24-slim AS base
+FROM node:24.24.0-slim AS base
 RUN corepack enable
 WORKDIR /app
 
@@ -24,11 +24,11 @@ COPY libs/shared/package.json libs/shared/
 RUN pnpm install --frozen-lockfile --prod --filter @org/api...
 
 # The web app's static files with Caddy, which also does the TLS and proxies /api to the API.
-FROM caddy:2 AS web
+FROM caddy:2.11.9 AS web
 COPY infra/caddy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/apps/web/dist /srv
 
-FROM node:24-slim AS api
+FROM node:24.24.0-slim AS api
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=prod-deps /app/node_modules node_modules

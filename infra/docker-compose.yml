@@ -4,7 +4,7 @@ name: spring
 
 services:
   db:
-    image: timescale/timescaledb:latest-pg17
+    image: timescale/timescaledb:2.32.3-pg17
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-spring}
@@ -21,7 +21,7 @@ services:
       retries: 10
 
   mosquitto:
-    image: eclipse-mosquitto:2
+    image: eclipse-mosquitto:2.1.4-alpine
     restart: unless-stopped
     environment:
       # Bootstrap admin for the dynamic-security plugin, used by the API to
@@ -43,7 +43,7 @@ services:
   # to it. For a real gateway in the house that talks to the production broker,
   # use infra/gateway/ instead. GATEWAY_ID and MQTT_GATEWAY_* come from pairing.
   nodered:
-    image: nodered/node-red:4.0
+    image: nodered/node-red:4.0.9
     restart: unless-stopped
     ports:
       - '127.0.0.1:${NODE_RED_PORT:-1880}:1880' # editor from this machine only
