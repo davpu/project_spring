@@ -12,6 +12,8 @@ import { APP_CONFIG, type AppConfig } from '../config/config';
 export type MessageHandler = (
   topic: string,
   payload: Buffer,
+  /** True when the broker replays a retained message on (re)subscribe. */
+  retained: boolean,
 ) => void | Promise<void>;
 export type ConnectHandler = () => void | Promise<void>;
 
@@ -64,10 +66,11 @@ export class MqttService implements OnApplicationBootstrap, OnModuleDestroy {
       this.logger.log(`Connected to broker at ${this.config.mqttUrl}`);
       void this.runConnectHandlers();
     });
-    client.on('message', (topic, payload) => {
+    client.on('message', (topic, payload, packet) => {
       for (const handler of this.messageHandlers) {
-        Promise.resolve(handler(topic, payload)).catch((error: unknown) =>
-          this.logger.error(`Handler failed for ${topic}: ${String(error)}`),
+        Promise.resolve(handler(topic, payload, packet.retain)).catch(
+          (error: unknown) =>
+            this.logger.error(`Handler failed for ${topic}: ${String(error)}`),
         );
       }
     });
