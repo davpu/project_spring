@@ -12,6 +12,7 @@ import {
   gt,
   isNull,
   passwordResets,
+  sessions,
   sql,
   users,
   type Database,
@@ -104,7 +105,7 @@ export class PasswordResetService {
   /**
    * Claims the token with a single conditional UPDATE, so of any number of
    * simultaneous attempts exactly one wins, then sets the password in the same
-   * transaction. Whatever is wrong with the token, the answer is the same.
+   * transaction, signing out every session of the account. Whatever is wrong with the token, the answer is the same.
    */
   async reset({ token, password }: ResetPasswordRequest): Promise<void> {
     // The slow part happens before the transaction, so it does not hold it open.
@@ -136,6 +137,8 @@ export class PasswordResetService {
             isNull(passwordResets.usedAt),
           ),
         );
+      // Whoever knew the old password may still be signed in; sign everyone out.
+      await tx.delete(sessions).where(eq(sessions.userId, claimed.userId));
     });
   }
 }

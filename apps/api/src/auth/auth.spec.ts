@@ -112,6 +112,48 @@ describe('auth', () => {
     await agent.get('/api/auth/me').expect(401);
   });
 
+  it('ends the session on the server, so a copied cookie stops working', async () => {
+    const res = await t
+      .anonymous()
+      .post('/api/auth/register')
+      .send({ email: uniqueEmail(), password: PASSWORD })
+      .expect(201);
+    const cookie = (res.headers['set-cookie'] as unknown as string[])[0].split(
+      ';',
+    )[0];
+    const me = () => t.anonymous().get('/api/auth/me').set('Cookie', cookie);
+
+    await me().expect(200);
+    await t
+      .anonymous()
+      .post('/api/auth/logout')
+      .set('Cookie', cookie)
+      .expect(204);
+    await me().expect(401);
+  });
+
+  it('logs out only the browser that asked', async () => {
+    const { agent, email } = await signUp(t);
+    const other = t.agent();
+    await other
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
+      .expect(200);
+
+    await agent.post('/api/auth/logout').expect(204);
+    await agent.get('/api/auth/me').expect(401);
+    await other.get('/api/auth/me').expect(200);
+  });
+
+  it('answers a logout without a session like any other', async () => {
+    await t.anonymous().post('/api/auth/logout').expect(204);
+    await t
+      .anonymous()
+      .post('/api/auth/logout')
+      .set('Cookie', 'session=not.a.jwt')
+      .expect(204);
+  });
+
   it('rejects requests without a valid session', async () => {
     await t.anonymous().get('/api/auth/me').expect(401);
     await t
@@ -133,5 +175,25 @@ describe('auth', () => {
       .get('/api/auth/me')
       .set('Cookie', `session=${forged}`)
       .expect(401);
+  });
+
+  it('refuses a correctly signed token that names no stored session', async () => {
+    const { id } = await signUp(t);
+    const { JwtService } = await import('@nestjs/jwt');
+    const jwt = new JwtService({ secret: process.env['JWT_SECRET'] });
+    // The format issued before sessions were stored.
+    const legacy = await jwt.signAsync({ sub: id });
+    const unknown = await jwt.signAsync({
+      sub: id,
+      sid: '00000000-0000-4000-8000-000000000000',
+    });
+    const malformed = await jwt.signAsync({ sub: id, sid: 'not-a-uuid' });
+    for (const token of [legacy, unknown, malformed]) {
+      await t
+        .anonymous()
+        .get('/api/auth/me')
+        .set('Cookie', `session=${token}`)
+        .expect(401);
+    }
   });
 });
