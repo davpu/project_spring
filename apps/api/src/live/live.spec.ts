@@ -109,4 +109,102 @@ describe('GET /api/live', () => {
     for (const s of [...streams, again]) s.controller.abort();
     await vi.waitFor(() => expect(live.streams(me.id)).toBe(0));
   });
+
+  describe('once the session is revoked', () => {
+    let fast: TestApp;
+    let fastBase: string;
+    beforeAll(async () => {
+      fast = await createTestApp({ pingIntervalMs: 50 });
+      const server = fast.app.getHttpServer();
+      await new Promise<void>((resolve) => server.listen(0, resolve));
+      fastBase = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    });
+    afterAll(() => fast.close());
+
+    /** Opens the stream and resolves with everything it sent once it ends. */
+    const openStream = async (cookie: string) => {
+      const res = await fetch(`${fastBase}/api/live`, { headers: { cookie } });
+      expect(res.status).toBe(200);
+      return res.text();
+    };
+
+    it('keeps pinging while the session is live', async () => {
+      const res = await fast
+        .anonymous()
+        .post('/api/auth/register')
+        .send({ email: uniqueEmail(), password: PASSWORD })
+        .expect(201);
+      const cookie = (
+        res.headers['set-cookie'] as unknown as string[]
+      )[0].split(';')[0];
+      const controller = new AbortController();
+      const stream = await fetch(`${fastBase}/api/live`, {
+        headers: { cookie },
+        signal: controller.signal,
+      });
+      if (!stream.body) throw new Error('no body');
+      const reader = stream.body.getReader();
+      const decoder = new TextDecoder();
+      let text = '';
+      while ((text.match(/event: ping/g) ?? []).length < 3) {
+        const { value, done } = await reader.read();
+        if (done) throw new Error(`stream ended early: ${text}`);
+        text += decoder.decode(value);
+      }
+      controller.abort();
+    });
+
+    it('ends the stream after a logout from another copy of the cookie', async () => {
+      const res = await fast
+        .anonymous()
+        .post('/api/auth/register')
+        .send({ email: uniqueEmail(), password: PASSWORD })
+        .expect(201);
+      const cookie = (
+        res.headers['set-cookie'] as unknown as string[]
+      )[0].split(';')[0];
+      const ended = openStream(cookie);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+
+      await fast
+        .anonymous()
+        .post('/api/auth/logout')
+        .set('Cookie', cookie)
+        .expect(204);
+
+      // Resolves only because the server closed the response.
+      await ended;
+      await fetch(`${fastBase}/api/live`, { headers: { cookie } }).then((r) =>
+        expect(r.status).toBe(401),
+      );
+    });
+
+    it('ends the stream of every browser after a password reset', async () => {
+      const email = uniqueEmail();
+      const res = await fast
+        .anonymous()
+        .post('/api/auth/register')
+        .send({ email, password: PASSWORD })
+        .expect(201);
+      const cookie = (
+        res.headers['set-cookie'] as unknown as string[]
+      )[0].split(';')[0];
+      const ended = openStream(cookie);
+
+      await fast
+        .anonymous()
+        .post('/api/auth/forgot-password')
+        .send({ email })
+        .expect(202);
+      const [message] = fast.mail.send.mock.calls.at(-1) as [{ text: string }];
+      const token = /token=([A-Za-z0-9_-]+)/.exec(message.text)?.[1];
+      await fast
+        .anonymous()
+        .post('/api/auth/reset-password')
+        .send({ token, password: 'Brand-new-password2' })
+        .expect(204);
+
+      await ended;
+    });
+  });
 });

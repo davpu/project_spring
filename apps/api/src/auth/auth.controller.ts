@@ -6,6 +6,7 @@ import {
   Inject,
   NotFoundException,
   Post,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -21,7 +22,7 @@ import {
   type ResetPasswordRequest,
   type UserDto,
 } from '@org/shared';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { APP_CONFIG, type AppConfig } from '../config/config';
 import { AuthGuard, SESSION_COOKIE, UserId } from './auth.guard';
@@ -86,9 +87,15 @@ export class AuthController {
     await this.passwordReset.reset(body);
   }
 
+  /** Ends the session on the server too, so a copy of the cookie stops working. */
   @Post('logout')
   @HttpCode(204)
-  logout(@Res({ passthrough: true }) res: Response): void {
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const token: unknown = req.cookies?.[SESSION_COOKIE];
+    if (typeof token === 'string') await this.auth.revokeToken(token);
     res.clearCookie(SESSION_COOKIE, this.cookieOptions());
   }
 
