@@ -121,6 +121,22 @@ describe('password reset', () => {
       await login(email, PASSWORD).expect(401);
     });
 
+    it('signs out every existing session of the account', async () => {
+      const { agent, email } = await signUp(t);
+      const other = t.agent();
+      await other
+        .post('/api/auth/login')
+        .send({ email, password: PASSWORD })
+        .expect(200);
+      const bystander = await signUp(t);
+
+      await reset(await requestLink(email)).expect(204);
+
+      await agent.get('/api/auth/me').expect(401);
+      await other.get('/api/auth/me').expect(401);
+      await bystander.agent.get('/api/auth/me').expect(200);
+    });
+
     it('does not sign anyone in by itself', async () => {
       const { email } = await signUp(t);
       const res = await reset(await requestLink(email)).expect(204);
