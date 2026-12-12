@@ -12,6 +12,7 @@ export const SESSION_COOKIE = 'session';
 
 export interface AuthenticatedRequest extends Request {
   userId: string;
+  sessionId: string;
 }
 
 /** Requires a valid session cookie and exposes the user id on the request. */
@@ -22,10 +23,11 @@ export class AuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token: unknown = request.cookies?.[SESSION_COOKIE];
-    const userId =
+    const session =
       typeof token === 'string' ? await this.auth.verifyToken(token) : null;
-    if (!userId) throw new UnauthorizedException();
-    request.userId = userId;
+    if (!session) throw new UnauthorizedException();
+    request.userId = session.userId;
+    request.sessionId = session.sessionId;
     return true;
   }
 }
@@ -34,4 +36,10 @@ export class AuthGuard implements CanActivate {
 export const UserId = createParamDecorator(
   (_: unknown, context: ExecutionContext): string =>
     context.switchToHttp().getRequest<AuthenticatedRequest>().userId,
+);
+
+/** The id of the session the request came with; only valid behind `AuthGuard`. */
+export const SessionId = createParamDecorator(
+  (_: unknown, context: ExecutionContext): string =>
+    context.switchToHttp().getRequest<AuthenticatedRequest>().sessionId,
 );

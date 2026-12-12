@@ -86,21 +86,33 @@ export class AuthService {
     );
   }
 
-  /** The user id of a live session, or null. */
-  async verifyToken(token: string): Promise<string | null> {
+  /** The live session a token names, or null. */
+  async verifyToken(
+    token: string,
+  ): Promise<{ userId: string; sessionId: string } | null> {
     const claims = await this.readClaims(token);
     if (!claims) return null;
+    return (await this.isSessionLive(claims.sid, claims.sub))
+      ? { userId: claims.sub, sessionId: claims.sid }
+      : null;
+  }
+
+  /**
+   * Whether a session is still live. Long-lived connections call this again
+   * after they were opened, so a logout or password reset ends them too.
+   */
+  async isSessionLive(sessionId: string, userId: string): Promise<boolean> {
     const [live] = await this.db
       .select({ id: sessions.id })
       .from(sessions)
       .where(
         and(
-          eq(sessions.id, claims.sid),
-          eq(sessions.userId, claims.sub),
+          eq(sessions.id, sessionId),
+          eq(sessions.userId, userId),
           gt(sessions.expiresAt, sql`now()`),
         ),
       );
-    return live ? claims.sub : null;
+    return Boolean(live);
   }
 
   /** Ends the session the token names. Anything else is ignored. */
