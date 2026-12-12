@@ -48,9 +48,15 @@
   stroke-width: 1.4;
 }
 .chart__threshold-label {
-  fill: #c00000;
-  font-size: 11px;
+  color: #c00000;
+  font-size: 13px;
   font-weight: bold;
+}
+.chart__legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
 }
 .chart__cursor {
   stroke: #808080;

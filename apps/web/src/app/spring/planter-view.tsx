@@ -143,13 +143,19 @@ function ReadingsBox({
         <Loaded resource={readings}>
           {(data) => (
             <div style={{ opacity: readings.loading ? 0.6 : 1 }}>
+              {/* Style the chart from the metric the data is for, not the
+                  selected one: the old data stays up while the new loads. */}
               <LineChart
-                metric={metric}
+                metric={data.metric}
                 points={data.points}
                 fixedAxis={
-                  metric === 'airTemperature' ? undefined : { min: 0, max: 100 }
+                  data.metric === 'airTemperature'
+                    ? undefined
+                    : { min: 0, max: 100 }
                 }
-                threshold={metric === 'soilHumidity' ? threshold : undefined}
+                threshold={
+                  data.metric === 'soilHumidity' ? threshold : undefined
+                }
                 range={{ from: data.from, to: data.to }}
               />
             </div>

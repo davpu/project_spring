@@ -172,23 +172,13 @@ export function LineChart({
         {band && <path className="chart__band" d={band} />}
         <path className="chart__area" d={area} />
         {threshold !== undefined && (
-          <g>
-            <line
-              className="chart__threshold"
-              x1={PAD.left}
-              x2={W - PAD.right}
-              y1={y(threshold)}
-              y2={y(threshold)}
-            />
-            <text
-              className="chart__threshold-label"
-              x={W - PAD.right - 4}
-              y={y(threshold) - 6}
-              textAnchor="end"
-            >
-              needs water below {threshold}%
-            </text>
-          </g>
+          <line
+            className="chart__threshold"
+            x1={PAD.left}
+            x2={W - PAD.right}
+            y1={y(threshold)}
+            y2={y(threshold)}
+          />
         )}
         <path className="chart__line" d={line} />
         {points.length <= 60 &&
@@ -219,6 +209,18 @@ export function LineChart({
           </g>
         )}
       </svg>
+      {/* The threshold is named below the chart, not on its line, where the
+          label covered the newest readings. */}
+      {threshold !== undefined && (
+        <div className="chart__legend">
+          <svg width="24" height="8" aria-hidden="true">
+            <line className="chart__threshold" x1={0} x2={24} y1={4} y2={4} />
+          </svg>
+          <span className="chart__threshold-label">
+            needs water below {threshold}%
+          </span>
+        </div>
+      )}
       <div className="chart__readout" aria-live="polite">
         {hovered ? (
           <>
