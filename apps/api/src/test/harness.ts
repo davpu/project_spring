@@ -16,6 +16,7 @@ import request from 'supertest';
 import { AppModule } from '../app/app.module';
 import { DB } from '../db/db.module';
 import { IngestService } from '../ingest/ingest.service';
+import { PING_INTERVAL } from '../live/live.controller';
 import { MailService } from '../mail/mail.service';
 import { DynsecService } from '../mqtt/dynsec.service';
 import { MqttService } from '../mqtt/mqtt.service';
@@ -31,7 +32,7 @@ export const uniqueEmail = () => `test-${randomUUID()}@example.test`;
  * recording fakes. The database is the part worth testing for real (SQL,
  * constraints, the Timescale aggregate); the broker is out of process.
  */
-export async function createTestApp() {
+export async function createTestApp(options: { pingIntervalMs?: number } = {}) {
   const dynsec = {
     provisionGateway: vi.fn().mockResolvedValue(undefined),
     removeGateway: vi.fn().mockResolvedValue(undefined),
@@ -47,7 +48,7 @@ export async function createTestApp() {
 
   const mail = { send: vi.fn().mockResolvedValue(undefined) };
 
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  const builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MqttService)
     .useValue(mqtt)
     .overrideProvider(DynsecService)
@@ -65,8 +66,11 @@ export async function createTestApp() {
         isBlocked: false,
         timeToBlockExpire: 0,
       }),
-    })
-    .compile();
+    });
+  if (options.pingIntervalMs !== undefined) {
+    builder.overrideProvider(PING_INTERVAL).useValue(options.pingIntervalMs);
+  }
+  const moduleRef = await builder.compile();
 
   const app: INestApplication = moduleRef.createNestApplication();
   app.use(cookieParser());
