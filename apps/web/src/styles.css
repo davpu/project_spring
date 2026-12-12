@@ -1,7 +1,7 @@
 /* Global styles. Everything else is react95 and styled-components. */
 
 /* Readings chart (components/line-chart.tsx), in the Win95 palette. */
-.chart svg {
+.chart > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -51,6 +51,10 @@
   color: #c00000;
   font-size: 13px;
   font-weight: bold;
+}
+.chart__swatch {
+  width: 24px;
+  border-top: 2px dashed #c00000;
 }
 .chart__legend {
   display: flex;

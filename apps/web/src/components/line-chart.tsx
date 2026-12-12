@@ -213,9 +213,7 @@ export function LineChart({
           label covered the newest readings. */}
       {threshold !== undefined && (
         <div className="chart__legend">
-          <svg width="24" height="8" aria-hidden="true">
-            <line className="chart__threshold" x1={0} x2={24} y1={4} y2={4} />
-          </svg>
+          <span className="chart__swatch" aria-hidden="true" />
           <span className="chart__threshold-label">
             needs water below {threshold}%
           </span>

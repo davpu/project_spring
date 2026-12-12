@@ -54,6 +54,24 @@ describe('LineChart', () => {
     expect(screen.getByText('needs water below 30%')).toBeTruthy();
   });
 
+  it('keeps the threshold legend out of the chart drawing', () => {
+    const { container } = render(
+      <LineChart
+        metric="soilHumidity"
+        points={[point(8, 40), point(9, 35)]}
+        fixedAxis={{ min: 0, max: 100 }}
+        threshold={30}
+      />,
+    );
+    // Only the chart itself is an <svg>: the chart styles size every direct
+    // svg to the full width, which once blew the legend's swatch up into a
+    // big empty box.
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
+    expect(
+      container.querySelector('.chart__legend .chart__swatch'),
+    ).toBeTruthy();
+  });
+
   it('spreads the time labels for a single point instead of stacking them', () => {
     const { container } = render(
       <LineChart metric="airTemperature" points={[point(13, 21.3)]} />,
