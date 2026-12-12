@@ -28,7 +28,7 @@ services:
     command: ['/usr/sbin/mosquitto', '-c', '/mosquitto/config/mosquitto.conf']
 
   nodered:
-    image: nodered/node-red:4.1.12
+    image: nodered/node-red:4.1.12-22
     restart: unless-stopped
     ports:
       - '127.0.0.1:${NODE_RED_PORT:-1880}:1880' # editor from this machine only
