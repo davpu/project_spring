@@ -5,6 +5,9 @@
 # a flows.json or settings.js that Node-RED itself refuses, a contract file the
 # settings cannot load, a node type the image does not have.
 #
+# A flows.json Node-RED cannot parse (it then runs an empty flow) is caught by
+# comparing what it runs with the file.
+#
 # Usage, from the repo root: sh infra/nodered/smoke-test.sh
 # No broker is needed; the MQTT connections failing is expected here.
 set -eu
@@ -13,6 +16,25 @@ image=$(sed -n 's/^ *image: \(nodered\/node-red:.*\)$/\1/p' infra/gateway/docker
 [ -n "$image" ] || { echo "no Node-RED image in infra/gateway/docker-compose.yml" >&2; exit 1; }
 name="nodered-smoke-$$"
 data="$(pwd)/infra/nodered/data"
+
+# Run inside the container: the ids Node-RED is running (admin API) must be
+# exactly the ids in /data/flows.json, which must parse and not be empty.
+check_running='
+const want = JSON.parse(require("fs").readFileSync("/data/flows.json", "utf8"))
+  .map((n) => n.id).sort();
+if (want.length === 0) { console.error("flows.json has no nodes"); process.exit(1); }
+fetch("http://127.0.0.1:1880/flows", { headers: { "Node-RED-API-Version": "v1" } })
+  .then((r) => { if (!r.ok) throw new Error("GET /flows: " + r.status); return r.json(); })
+  .then((flows) => {
+    const got = flows.map((n) => n.id).sort();
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      console.error("running " + got.length + " of " + want.length + " nodes");
+      process.exit(1);
+    }
+    console.log("running all " + got.length + " nodes of flows.json");
+  })
+  .catch((e) => { console.error(String(e)); process.exit(1); });
+'
 
 cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
@@ -45,6 +67,13 @@ for _ in $(seq 1 60); do
     if printf '%s\n' "$logs" | grep -q '\[error\]'; then
       printf '%s\n' "$logs"
       echo "==> Node-RED logged an error after starting the flows" >&2
+      exit 1
+    fi
+    # Node-RED only warns about a flows.json it cannot parse and then runs an
+    # empty flow, so also check that it runs every node of the committed file.
+    if ! docker exec "$name" node -e "$check_running"; then
+      printf '%s\n' "$logs"
+      echo "==> Node-RED is not running the committed flow" >&2
       exit 1
     fi
     echo "==> Node-RED started the flows without errors"

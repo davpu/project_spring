@@ -71,7 +71,24 @@ const cloudOut = only(next(routeFn), 'mqtt out');
 const nodeRedRequire = createRequire(import.meta.url);
 const ajv = new Ajv({ allErrors: true });
 ajv.addMetaSchema(nodeRedRequire('ajv/lib/refs/json-schema-draft-06.json'));
-const validateTelemetry = ajv.compile(schema);
+
+/**
+ * The `json` node with a `msg.schema`: it validates against whatever schema the
+ * message carries, and without one it only parses. So the check below runs on
+ * `msg.schema` as the parse function set it, never on a schema of the test's
+ * own: a flow that stopped handing the schema over must fail here.
+ */
+function jsonNode(msg: Msg): { body: unknown } | { error: string } {
+  let body: unknown;
+  try {
+    body = JSON.parse(String(msg.payload));
+  } catch {
+    return { error: 'invalid JSON' };
+  }
+  if (msg['schema'] === undefined) return { body };
+  const check = ajv.compile(msg['schema'] as object);
+  return check(body) ? { body } : { error: ajv.errorsText(check.errors) };
+}
 
 type Msg = Record<string, unknown> & { topic: string; payload: unknown };
 
@@ -110,17 +127,13 @@ function deliver(
   if (badTopic) return { rejected: String(badTopic['reason']) };
   if (!toValidate) return { dropped: parsed.errors };
 
-  // The json node: parse the string, then check it against msg.schema.
-  let body: unknown;
-  try {
-    body = JSON.parse(String(toValidate.payload));
-  } catch {
-    return { rejected: 'invalid JSON' };
-  }
-  if (!validateTelemetry(body)) {
-    return { rejected: ajv.errorsText(validateTelemetry.errors) };
-  }
-  const routed = runFunction(routeFn, { ...toValidate, payload: body }, env);
+  const parsedBody = jsonNode(toValidate);
+  if ('error' in parsedBody) return { rejected: parsedBody.error };
+  const routed = runFunction(
+    routeFn,
+    { ...toValidate, payload: parsedBody.body },
+    env,
+  );
   const [out] = routed.outputs;
   if (!out) return { dropped: routed.errors };
   return { forwarded: { topic: out.topic, payload: out.payload } };
@@ -166,6 +179,31 @@ describe('gateway flow wiring', () => {
     const cloud = node(cloudOut.broker ?? '');
     expect(cloud['usetls']).toBe(true);
     expect(cloud['broker']).toBe('${CLOUD_MQTT_URL}');
+  });
+
+  it('verifies the server certificate on every TLS connection', () => {
+    // TLS without verification accepts any certificate, so anyone between the
+    // gateway and the server could read and forge its traffic.
+    const tlsBrokers = flow.filter(
+      (n) => n.type === 'mqtt-broker' && n['usetls'] === true,
+    );
+    expect(tlsBrokers.length).toBeGreaterThan(0);
+    for (const broker of tlsBrokers) {
+      expect(
+        broker.tls,
+        `${broker.id} uses TLS without a tls-config`,
+      ).toBeTruthy();
+      const tls = node(broker.tls ?? '');
+      expect(tls.type).toBe('tls-config');
+      expect(tls['verifyservercert'], `${tls.id} must verify the server`).toBe(
+        true,
+      );
+    }
+    for (const tls of flow.filter((n) => n.type === 'tls-config')) {
+      expect(tls['verifyservercert'], `${tls.id} must verify the server`).toBe(
+        true,
+      );
+    }
   });
 
   it('announces online and leaves offline as a retained last will', () => {
