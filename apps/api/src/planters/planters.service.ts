@@ -13,6 +13,7 @@ import {
   type PlanterDetailDto,
   type PlanterDto,
   type PlantDto,
+  type ReadingBucket,
   type ReadingPointDto,
   type ReadingsQuery,
   type ReadingsResponse,
@@ -25,6 +26,8 @@ import { DB } from '../db/db.module';
 /** A raw response past this is a mistake in the query, not something to chart. */
 const MAX_RAW_POINTS = 10_000;
 const MAX_HOURLY_RANGE_DAYS = 92;
+/** 5-minute averages are computed from raw readings, so keep the range short. */
+const MAX_5MIN_RANGE_DAYS = 2;
 const DAY_MS = 24 * 3_600_000;
 
 type PlanterRow = Omit<PlanterDto, 'latest' | 'createdAt'> & {
@@ -155,6 +158,14 @@ export class PlantersService {
         `Hourly data is limited to ${MAX_HOURLY_RANGE_DAYS} days; use bucket=day`,
       );
     }
+    if (
+      bucket === '5min' &&
+      to.getTime() - from.getTime() > MAX_5MIN_RANGE_DAYS * DAY_MS
+    ) {
+      throw new BadRequestException(
+        `5-minute data is limited to ${MAX_5MIN_RANGE_DAYS} days; use bucket=hour`,
+      );
+    }
 
     const points = await this.queryPoints(
       planterId,
@@ -175,7 +186,7 @@ export class PlantersService {
   private async queryPoints(
     planterId: string,
     metric: Metric,
-    bucket: 'raw' | 'hour' | 'day',
+    bucket: ReadingBucket,
     from: Date,
     to: Date,
   ): Promise<ReadingPointDto[]> {
@@ -201,6 +212,19 @@ export class PlantersService {
           'Range is too large for raw data; use bucket=hour or bucket=day',
         );
       }
+      return rows.map(toPoint);
+    }
+
+    if (bucket === '5min') {
+      const { rows } = await this.db.execute<Row>(sql`
+        select time_bucket(interval '5 minutes', "time") as "time",
+               avg(value) as avg, min(value) as min, max(value) as max,
+               count(*)::int as samples
+        from readings
+        where planter_id = ${planterId} and metric = ${metric}
+          and "time" >= ${range.from}::timestamptz and "time" < ${range.to}::timestamptz
+        group by 1
+        order by 1`);
       return rows.map(toPoint);
     }
 

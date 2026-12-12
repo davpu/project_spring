@@ -40,9 +40,9 @@ import { useLiveRefresh } from '../api/live';
 import { useResource } from '../api/use-resource';
 import { PlantDialog } from './plant-dialog';
 
-// Up to 6 hours the API returns every reading; longer ranges come as hourly
-// or daily averages (see `defaultBucket`), so a planter that has only just
-// started reporting shows a single hourly point there.
+// Up to 24 hours the API returns 5-minute averages; longer ranges come as
+// hourly or daily averages (see `defaultBucket`). Raw readings (every ~30 s)
+// are never charted: they are too dense to read.
 const RANGES = [
   { id: '6h', label: '6 hours', hours: 6 },
   { id: '24h', label: '24 hours', hours: 24 },
