@@ -10,7 +10,7 @@ import { TelemetryPayloadSchema } from './metrics.js';
  * The gateway's Node-RED flow (infra/nodered/data/flows.json), checked without
  * Node-RED: its wiring is read from the file, its function nodes run as they
  * are written there, and the `json` node's schema check is done the way
- * Node-RED 4.0 does it (ajv 8.17.1, `allErrors`, draft-06 meta schema; see
+ * Node-RED 4.1 does it (ajv 8.20.0, `allErrors`, draft-06 meta schema; see
  * @node-red/nodes core/parsers/70-JSON.js). CI also starts the real Node-RED
  * image on this flow, which catches what this cannot: a flow or settings file
  * Node-RED itself refuses to load.

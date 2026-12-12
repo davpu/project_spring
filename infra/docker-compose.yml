@@ -43,7 +43,7 @@ services:
   # to it. For a real gateway in the house that talks to the production broker,
   # use infra/gateway/ instead. GATEWAY_ID and MQTT_GATEWAY_* come from pairing.
   nodered:
-    image: nodered/node-red:4.0.9
+    image: nodered/node-red:4.1.12
     restart: unless-stopped
     ports:
       - '127.0.0.1:${NODE_RED_PORT:-1880}:1880' # editor from this machine only
