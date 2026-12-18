@@ -513,10 +513,10 @@ describe('signed in', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add plant...' }));
     const dialog = screen.getByRole('dialog', { name: 'Add a plant' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add' }));
-    expect(within(dialog).getByText('Enter the species')).toBeTruthy();
+    expect(within(dialog).getByText('Choose a plant')).toBeTruthy();
 
-    fireEvent.change(within(dialog).getByLabelText('Species:'), {
-      target: { value: 'Mint' },
+    fireEvent.change(within(dialog).getByLabelText('Plant:'), {
+      target: { value: 'fialka' },
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add' }));
 
@@ -526,7 +526,7 @@ describe('signed in', () => {
     expect(api.calls).toContainEqual({
       method: 'POST',
       path: '/planters/p1/plants',
-      body: { species: 'Mint', lifecycle: 'perennial', plantedAt: null },
+      body: { species: 'African violet', lifecycle: 'perennial', plantedAt: null },
     });
   });
 

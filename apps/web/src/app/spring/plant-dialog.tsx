@@ -1,21 +1,27 @@
 import { useId } from 'react';
-import { PLANT_LIFECYCLES, type PlantDto } from '@org/shared';
+import type { PlantDto } from '@org/shared';
 import { SelectNative } from 'react95';
 import { z } from 'zod';
+import { PLANT_CATALOG, findPlantByName, findPlantInCatalog } from '../../lib/plant-catalog';
 import { FieldRow, TextField } from '../../components/text-field';
 import { FormDialog } from '../../components/win95';
-import { requiredText, useForm } from '../../lib/use-form';
+import { useForm } from '../../lib/use-form';
 import { plants } from '../api/api';
 
-const LIFECYCLE_OPTIONS = PLANT_LIFECYCLES.map((value) => ({
-  value,
-  label: value.charAt(0).toUpperCase() + value.slice(1),
-}));
+// Options for the plant select box.
+// The first option is an empty placeholder, so the user must choose a plant.
+const OPTIONS = [
+  { value: '', label: '— choose a plant —' },
+  ...PLANT_CATALOG.map((p) => ({ value: p.id, label: p.name })),
+];
 
+// Validation rules for the form.
 const PlantFormSchema = z.object({
-  species: requiredText('the species', 120),
-  lifecycle: z.enum(PLANT_LIFECYCLES),
-  /** Empty, or `YYYY-MM-DD` from the date input. */
+  // The selected catalog ID must exist in the catalog.
+  catalogId: z
+    .string()
+    .refine((id) => findPlantInCatalog(id) !== undefined, 'Choose a plant'),
+  // Planting date is optional. If it is filled in, it must be YYYY-MM-DD.
   plantedAt: z
     .string()
     .refine(
@@ -24,7 +30,7 @@ const PlantFormSchema = z.object({
     ),
 });
 
-/** Adds a plant to a planter, or edits one when `plant` is given. */
+// Dialog for adding a new plant, or editing an existing one (when `plant` is set).
 export function PlantDialog({
   planterId,
   plant,
@@ -36,26 +42,39 @@ export function PlantDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const lifecycleId = useId();
+  // Unique ID so the label and the select box are linked.
+  const selectId = useId();
+
   const form = useForm(
     PlantFormSchema,
     {
-      species: plant?.species ?? '',
-      lifecycle: plant?.lifecycle ?? 'perennial',
+      // When editing, find the catalog entry that matches the saved name.
+      // If nothing matches, start with an empty selection.
+      catalogId: findPlantByName(plant?.species ?? '')?.id ?? '',
       plantedAt: plant?.plantedAt ?? '',
     },
     async (values) => {
+      // Get the full catalog entry for the chosen ID.
+      const item = findPlantInCatalog(values.catalogId);
+      if (!item) return;
+
+      // Send the name and lifecycle from the catalog, so the user does not type them.
       const body = {
-        species: values.species,
-        lifecycle: values.lifecycle,
+        species: item.name,
+        lifecycle: item.lifecycle,
         plantedAt: values.plantedAt || null,
       };
+
+      // Update the existing plant, or create a new one in this planter.
       if (plant) await plants.update(plant.id, body);
       else await plants.create(planterId, body);
+
       onSaved();
     },
   );
-  const lifecycle = form.field('lifecycle');
+
+  // Shortcut for the select box field.
+  const catalog = form.field('catalogId');
 
   return (
     <FormDialog
@@ -66,24 +85,22 @@ export function PlantDialog({
       onSubmit={form.handleSubmit}
       onClose={onClose}
     >
-      <TextField
-        label="Species:"
-        placeholder="e.g. Basil"
-        autoFocus
-        {...form.field('species')}
-      />
-      <FieldRow label="Lifecycle:" id={lifecycleId}>
+      {/* Plant select box, with the validation message below it */}
+      <FieldRow label="Plant:" id={selectId}>
         <SelectNative
-          id={lifecycleId}
-          name={lifecycle.name}
-          value={lifecycle.value}
-          options={LIFECYCLE_OPTIONS}
+          id={selectId}
+          name={catalog.name}
+          value={catalog.value}
+          options={OPTIONS}
           onChange={(option) =>
-            lifecycle.onChange({ target: { value: option.value } })
+            catalog.onChange({ target: { value: option.value } })
           }
           width="100%"
         />
+        {catalog.error && <span role="alert">{catalog.error}</span>}
       </FieldRow>
+
+      {/* Optional planting date */}
       <TextField label="Planted on:" type="date" {...form.field('plantedAt')} />
     </FormDialog>
   );
